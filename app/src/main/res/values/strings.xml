@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">FishAI</string>
+    <string name="profile_picture">Profile Picture</string>
+    <string name="user_name">Sushobhan</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="change_theme">Change Theme</string>
+    <string name="about_us">About Us</string>
+</resources>
