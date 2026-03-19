@@ -4,5 +4,32 @@
     <string name="user_name">Sushobhan</string>
     <string name="edit_profile">Edit Profile</string>
     <string name="change_theme">Change Theme</string>
+    <string name="change_units">Change Units</string>
     <string name="about_us">About Us</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="edit_profile_title">Edit Profile</string>
+    <string name="username_hint">Username</string>
+    <string name="change_profile_picture">Change Profile Picture</string>
+
+    <string name="theme_title">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_system">Follow System</string>
+
+    <string name="units_title">Change Units</string>
+    <string name="unit_length">Length</string>
+    <string name="unit_weight">Weight</string>
+    <string name="unit_temperature">Temperature</string>
+    <string name="unit_mm">mm</string>
+    <string name="unit_cm">cm</string>
+    <string name="unit_inch">inch</string>
+    <string name="unit_kg">kg</string>
+    <string name="unit_lbs">lbs</string>
+    <string name="unit_k">K</string>
+    <string name="unit_c">C</string>
+
+    <string name="about_us_title">About Us</string>
+    <string name="about_us_placeholder">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</string>
 </resources>
