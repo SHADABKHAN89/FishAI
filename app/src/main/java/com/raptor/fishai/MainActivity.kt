@@ -1,12 +1,14 @@
 package com.raptor.fishai
 
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import android.net.Uri
 import android.view.GestureDetector
 import android.view.LayoutInflater
 import android.view.MotionEvent
+import android.view.View
 import android.widget.ImageView
 import android.widget.RadioGroup
 import android.widget.TextView
@@ -128,6 +130,8 @@ class MainActivity : AppCompatActivity() {
         setupGreeting()
         loadProfileFromPreferences()
         bindDrawerActions()
+        bindHomeActions()
+        bindBottomNavigation()
         applyProfileToUi()
     }
 
@@ -142,10 +146,11 @@ class MainActivity : AppCompatActivity() {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
 
         val greeting = when (hour) {
+            in 1..3 -> "Up early?"
             in 4..11 -> "Good Morning,"
             in 12..17 -> "Good Afternoon,"
             in 18..20 -> "Good Evening,"
-            else -> "Working late,"
+            else -> "Working late?"
         }
 
         val imageRes = when (hour) {
@@ -200,6 +205,18 @@ class MainActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.option_about_us).setOnClickListener {
             drawerLayout.closeDrawer(GravityCompat.START)
             showAboutDialog()
+        }
+    }
+
+    private fun bindHomeActions() {
+        findViewById<MaterialButton>(R.id.button_analyze).setOnClickListener {
+            startActivity(Intent(this, com.raptor.fishai.AnalyzeActivity::class.java))
+        }
+    }
+
+    private fun bindBottomNavigation() {
+        findViewById<View>(R.id.nav_analyze)?.setOnClickListener {
+            startActivity(Intent(this, AnalyzeActivity::class.java))
         }
     }
 

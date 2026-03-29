@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">FishAI</string>
     <string name="profile_picture">Profile Picture</string>
-    <string name="user_name">Sushobhan</string>
+    <string name="user_name">Username</string>
     <string name="edit_profile">Edit Profile</string>
     <string name="change_theme">Change Theme</string>
     <string name="change_units">Change Units</string>
@@ -32,4 +32,22 @@
 
     <string name="about_us_title">About Us</string>
     <string name="about_us_placeholder">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</string>
+
+    <string name="analyze">Analyze</string>
+    <string name="analyzing_image">Analyzing Image</string>
+    <string name="gallery">Gallery</string>
+    <string name="shutter">Shutter</string>
+    <string name="retry">Retry</string>
+    <string name="next_analysis">Next Analysis</string>
+    <string name="dummy_analysis_result">Rohu (Confidence: 80%%)</string>
+    <string name="camera_permission_required">Camera permission is required to capture images.</string>
+    <string name="camera_initializing">Camera is still initializing.</string>
+    <string name="capture_failed">Capture failed. Please try again.</string>
+    <string name="crop_failed">Cropping failed. Please try again.</string>
+    <string name="crop_image">Crop image</string>
+    <string name="select_image_first">Capture or upload an image first.</string>
+    <string name="ready_for_next_analysis">Ready for another analysis.</string>
+    <string name="analysis_in_progress">Analyzing...</string>
+    <string name="model_not_initialized">Model not initialized.</string>
+    <string name="inference_failed">Inference failed. Check model input/output format.</string>
 </resources>

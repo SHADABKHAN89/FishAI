@@ -13,4 +13,11 @@
         <item name="android:windowBackground">@color/beige_background</item>
         <item name="android:textColor">@color/charcoal_text</item>
     </style>
+
+    <style name="Theme.FishAICrop" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@color/beige_primary_dark</item>
+        <item name="android:navigationBarColor">@color/beige_background</item>
+    </style>
 </resources>
