@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -8,135 +7,113 @@
     android:padding="20dp">
 
     <!-- AI Confidence Badge -->
-<androidx.cardview.widget.CardView
-android:layout_width="wrap_content"
-android:layout_height="wrap_content"
-app:cardBackgroundColor="#0B2B42"
-app:cardCornerRadius="4dp"
-app:cardElevation="0dp">
-
-<LinearLayout
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingHorizontal="8dp"
-    android:paddingVertical="4dp">
-
-    <ImageView
-        android:layout_width="12dp"
-        android:layout_height="12dp"
-        android:src="@android:drawable/ic_menu_manage"
-        app:tint="#FFFFFF" />
-
-    <TextView
+    <androidx.cardview.widget.CardView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:text="AI CONFIDENCE 98.4%"
-        android:textColor="#FFFFFF"
-        android:textSize="10sp"
-        android:textStyle="bold" />
-</LinearLayout>
-</androidx.cardview.widget.CardView>
+        app:cardBackgroundColor="#0B2B42"
+        app:cardCornerRadius="4dp"
+        app:cardElevation="0dp">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp">
+
+            <TextView
+                android:id="@+id/text_ai_confidence"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/ai_confidence_placeholder"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </androidx.cardview.widget.CardView>
 
     <!-- Fish Name -->
-<TextView
-android:id="@+id/text_fish_name"
-android:layout_width="match_parent"
-android:layout_height="wrap_content"
-android:layout_marginTop="8dp"
-android:text="ATLANTIC COD"
-android:textColor="#0B192C"
-android:textSize="28sp"
-android:textStyle="bold" />
-
-<TextView
-android:id="@+id/text_scientific_name"
-android:layout_width="match_parent"
-android:layout_height="wrap_content"
-android:text="Gadus morhua"
-android:textColor="#7C8A9C"
-android:textSize="14sp" />
-
-    <!-- Action Buttons Row -->
-<LinearLayout
-android:layout_width="match_parent"
-android:layout_height="wrap_content"
-android:layout_marginTop="16dp"
-android:orientation="horizontal">
-
-<!-- Edit Button -->
-<androidx.cardview.widget.CardView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_marginEnd="8dp"
-    android:layout_weight="1"
-    android:clickable="true"
-    app:cardBackgroundColor="#F0F2F5"
-    app:cardCornerRadius="4dp"
-    app:cardElevation="0dp">
-
     <TextView
-        android:layout_width="wrap_content"
+        android:id="@+id/text_fish_name"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:drawablePadding="8dp"
-        android:paddingVertical="16dp"
-        android:text="EDIT/CORRECT"
+        android:layout_marginTop="8dp"
+        android:text="@string/fish_name_placeholder"
         android:textColor="#0B192C"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:drawableStartCompat="@android:drawable/ic_menu_edit"
-        app:drawableTint="#0B192C" />
-</androidx.cardview.widget.CardView>
-
-<!-- Confirm Button -->
-<androidx.cardview.widget.CardView
-    android:layout_width="0dp"
-    android:layout_height="wrap_content"
-    android:layout_marginStart="8dp"
-    android:layout_weight="1"
-    android:clickable="true"
-    app:cardBackgroundColor="#FF6D00"
-    app:cardCornerRadius="4dp"
-    app:cardElevation="0dp">
+        android:textSize="28sp"
+        android:textStyle="bold" />
 
     <TextView
-        android:layout_width="wrap_content"
+        android:id="@+id/text_scientific_name"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:drawablePadding="8dp"
-        android:paddingVertical="16dp"
-        android:text="CONFIRM\nSPECIES"
-        android:textAlignment="center"
-        android:textColor="#662B00"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        app:drawableStartCompat="@android:drawable/checkbox_on_background"
-        app:drawableTint="#662B00" />
-</androidx.cardview.widget.CardView>
-</LinearLayout>
+        android:text="@string/scientific_name_placeholder"
+        android:textColor="#7C8A9C"
+        android:textSize="14sp" />
 
-    <!-- 2x2 Data Grid -->
-<LinearLayout
-android:layout_width="match_parent"
-android:layout_height="wrap_content"
-android:layout_marginTop="16dp"
-android:orientation="vertical">
-
-<!-- Row 1 -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal">
-
-    <!-- Geolocation Data -->
+    <!-- Buttons -->
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:layout_weight="1"
+        android:layout_marginTop="16dp"
+        android:orientation="horizontal">
+
+        <!-- Edit Button -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/button_edit_correct"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="#F0F2F5"
+            app:cardCornerRadius="4dp"
+            app:cardElevation="0dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingVertical="16dp"
+                android:text="@string/edit_correct"
+                android:textColor="#0B192C"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </androidx.cardview.widget.CardView>
+
+        <!-- Confirm Button -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/button_confirm_species"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="#FF6D00"
+            app:cardCornerRadius="4dp"
+            app:cardElevation="0dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:paddingVertical="16dp"
+                android:text="@string/confirm_species"
+                android:textAlignment="center"
+                android:textColor="#662B00"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </androidx.cardview.widget.CardView>
+    </LinearLayout>
+
+    <!-- Geolocation -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
         android:background="#F8F9FA"
         android:orientation="horizontal">
 
@@ -154,38 +131,36 @@ android:orientation="vertical">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="GEOLOCATION DATA"
+                android:text="@string/geolocation_data"
                 android:textColor="#7C8A9C"
                 android:textSize="9sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/text_location_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:drawablePadding="4dp"
-                android:text="Bar Harbor, ME"
+                android:text="@string/location_placeholder"
                 android:textColor="#0B192C"
                 android:textSize="14sp"
-                android:textStyle="bold"
-                app:drawableStartCompat="@android:drawable/ic_menu_mylocation"
-                app:drawableTint="#0B192C" />
+                android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/text_coordinates"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="North Atlantic Basin"
+                android:text="@string/coordinates_placeholder"
                 android:textColor="#B0BEC5"
                 android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Estimated Size -->
+    <!-- Date & Time -->
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_weight="1"
+        android:layout_marginTop="16dp"
         android:background="#F8F9FA"
         android:orientation="horizontal">
 
@@ -203,138 +178,21 @@ android:orientation="vertical">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ESTIMATED SIZE"
+                android:text="@string/capture_time"
                 android:textColor="#7C8A9C"
                 android:textSize="9sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/text_capture_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:drawablePadding="4dp"
-                android:text="62.4 CM"
+                android:text="@string/capture_time_placeholder"
                 android:textColor="#0B192C"
                 android:textSize="14sp"
-                android:textStyle="bold"
-                app:drawableStartCompat="@android:drawable/ic_menu_sort_by_size"
-                app:drawableTint="#0B192C" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="+/- 1.2cm variance"
-                android:textColor="#B0BEC5"
-                android:textSize="10sp" />
-        </LinearLayout>
-    </LinearLayout>
-</LinearLayout>
-
-<!-- Row 2 -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="16dp"
-    android:orientation="horizontal">
-
-    <!-- Environment -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:layout_weight="1"
-        android:background="#F8F9FA"
-        android:orientation="horizontal">
-
-        <View
-            android:layout_width="2dp"
-            android:layout_height="match_parent"
-            android:background="#0B192C" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ENVIRONMENT"
-                android:textColor="#7C8A9C"
-                android:textSize="9sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:drawablePadding="4dp"
-                android:text="48.2° F"
-                android:textColor="#0B192C"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:drawableStartCompat="@android:drawable/ic_menu_info_details"
-                app:drawableTint="#0B192C" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Salinity: 34.5 PSU"
-                android:textColor="#B0BEC5"
-                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
-
-    <!-- Regulation Status -->
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_weight="1"
-        android:background="#F8F9FA"
-        android:orientation="horizontal">
-
-        <View
-            android:layout_width="2dp"
-            android:layout_height="match_parent"
-            android:background="#C75C10" /> <!-- Brown/Orange Accent -->
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="REGULATION STATUS"
-                android:textColor="#C75C10"
-                android:textSize="9sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:drawablePadding="4dp"
-                android:text="In Season"
-                android:textColor="#0B192C"
-                android:textSize="14sp"
-                android:textStyle="bold"
-                app:drawableStartCompat="@android:drawable/ic_menu_agenda"
-                app:drawableTint="#C75C10" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Limit: 5/day"
-                android:textColor="#C75C10"
-                android:textSize="10sp" />
-        </LinearLayout>
-    </LinearLayout>
-</LinearLayout>
-</LinearLayout>
 
 </LinearLayout>

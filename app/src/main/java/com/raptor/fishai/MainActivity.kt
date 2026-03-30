@@ -209,14 +209,26 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindHomeActions() {
-        findViewById<MaterialButton>(R.id.button_analyze).setOnClickListener {
-            startActivity(Intent(this, com.raptor.fishai.AnalyzeActivity::class.java))
+        findViewById<View>(R.id.card_analyze).setOnClickListener {
+            startActivity(Intent(this, AnalyzeActivity::class.java))
+        }
+
+        findViewById<View>(R.id.card_previous_catch).setOnClickListener {
+            startActivity(Intent(this, PreviousCatchActivity::class.java))
         }
     }
 
     private fun bindBottomNavigation() {
         findViewById<View>(R.id.nav_analyze)?.setOnClickListener {
             startActivity(Intent(this, AnalyzeActivity::class.java))
+        }
+
+        findViewById<View>(R.id.nav_history)?.setOnClickListener {
+            startActivity(Intent(this, PreviousCatchActivity::class.java))
+        }
+
+        findViewById<View>(R.id.nav_map)?.setOnClickListener {
+            startActivity(Intent(this, MapActivity::class.java))
         }
     }
 

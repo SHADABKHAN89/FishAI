@@ -3,19 +3,28 @@ package com.raptor.fishai
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.Surface
 import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
@@ -31,6 +40,8 @@ import com.raptor.fishai.data.local.AllFishEntity
 import com.raptor.fishai.data.local.FishAiDatabase
 import com.google.android.material.button.MaterialButton
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 import java.util.regex.Pattern
 
@@ -59,6 +70,15 @@ class AnalyzeActivity : AppCompatActivity() {
     private lateinit var analyzeControls: LinearLayout
     private lateinit var resultText: TextView
     private lateinit var buttonForward: ImageButton
+    private lateinit var fishDetailSection: View
+    private lateinit var buttonEditCorrect: View
+    private lateinit var buttonConfirmSpecies: View
+    private lateinit var fishNameText: TextView
+    private lateinit var scientificNameText: TextView
+    private lateinit var confidenceText: TextView
+    private lateinit var locationNameText: TextView
+    private lateinit var coordinatesText: TextView
+    private lateinit var captureTimeText: TextView
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var imageCapture: ImageCapture? = null
@@ -71,6 +91,15 @@ class AnalyzeActivity : AppCompatActivity() {
     private var modelInitError: String? = null
     @Volatile
     private var isModelInitializing: Boolean = true
+    private var captureTimeMillis: Long = 0L
+    private var capturePlaceName: String = ""
+    private var captureLatitude: Double? = null
+    private var captureLongitude: Double? = null
+    private var currentPredictedFish: AllFishEntity? = null
+    private var selectedFishOverride: AllFishEntity? = null
+    private var currentPredictedCommonName: String = ""
+    private var currentConfidencePercent: Float = 0f
+    private var fishCatalogCache: List<AllFishEntity>? = null
 
     private val cameraPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -95,6 +124,18 @@ class AnalyzeActivity : AppCompatActivity() {
             }
 
             launchSquareCrop(uri)
+        }
+
+    private val locationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
+            val locationAllowed = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+                grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
+            if (locationAllowed) {
+                fetchCaptureLocationAsync()
+            } else {
+                capturePlaceName = getString(R.string.location_permission_denied)
+                bindCaptureMetadata()
+            }
         }
 
     private val cropLauncher =
@@ -136,8 +177,18 @@ class AnalyzeActivity : AppCompatActivity() {
         analyzeControls = findViewById(R.id.analyze_controls)
         resultText = findViewById(R.id.analysis_result)
         buttonForward = findViewById(R.id.button_forward)
+        fishDetailSection = findViewById(R.id.fish_detail_section)
+        buttonEditCorrect = findViewById(R.id.button_edit_correct)
+        buttonConfirmSpecies = findViewById(R.id.button_confirm_species)
+        fishNameText = findViewById(R.id.text_fish_name)
+        scientificNameText = findViewById(R.id.text_scientific_name)
+        confidenceText = findViewById(R.id.text_ai_confidence)
+        locationNameText = findViewById(R.id.text_location_name)
+        coordinatesText = findViewById(R.id.text_coordinates)
+        captureTimeText = findViewById(R.id.text_capture_time)
 
         buttonAnalyze.isEnabled = false
+        resetFishDetailPlaceholders()
         bindBottomNavigation()
         initializeClassifierAsync()
 
@@ -162,13 +213,21 @@ class AnalyzeActivity : AppCompatActivity() {
             showToast(getString(R.string.ready_for_next_analysis))
         }
 
+        buttonEditCorrect.setOnClickListener {
+            onEditCorrectPressed()
+        }
+
+        buttonConfirmSpecies.setOnClickListener {
+            onConfirmSpeciesPressed()
+        }
+
         updateUi(UiState.CAPTURE)
     }
 
     private fun bindBottomNavigation() {
         findViewById<View>(R.id.nav_analyze)?.isEnabled = false
         findViewById<View>(R.id.nav_map)?.setOnClickListener {
-            startActivity(Intent(this, MainActivity::class.java))
+            startActivity(Intent(this, MapActivity::class.java))
             finish()
         }
     }
@@ -311,6 +370,7 @@ class AnalyzeActivity : AppCompatActivity() {
         selectedImageUri = uri
         selectedImageView.setImageURI(uri)
         resultText.text = ""
+        primeCaptureMetadata()
         updateUi(UiState.READY_TO_ANALYZE)
     }
 
@@ -321,14 +381,16 @@ class AnalyzeActivity : AppCompatActivity() {
         val isCapturing = newState == UiState.CAPTURING
         val isAnalyzing = newState == UiState.ANALYZING
         val isAnalyzed = newState == UiState.ANALYZED
+        val isReadyToAnalyze = newState == UiState.READY_TO_ANALYZE
 
         previewView.visibility = if (isCaptureState) View.VISIBLE else View.GONE
         selectedImageView.visibility = if (isCaptureState) View.GONE else View.VISIBLE
 
         captureControls.visibility = if (isCaptureState) View.VISIBLE else View.GONE
-        analyzeControls.visibility = if (isCaptureState) View.GONE else View.VISIBLE
+        analyzeControls.visibility = if (isReadyToAnalyze || isAnalyzing) View.VISIBLE else View.GONE
+        fishDetailSection.visibility = if (isAnalyzed) View.VISIBLE else View.GONE
 
-        resultText.visibility = if (isAnalyzing || isAnalyzed) View.VISIBLE else View.GONE
+        resultText.visibility = if (isAnalyzing) View.VISIBLE else View.GONE
         buttonForward.visibility = if (isAnalyzed) View.VISIBLE else View.GONE
         buttonAnalyze.isEnabled =
             !isAnalyzing && !isCapturing && !isModelInitializing && classifier != null && selectedImageUri != null
@@ -431,19 +493,20 @@ class AnalyzeActivity : AppCompatActivity() {
                 }
 
                 resultText.text = buildString {
-                    append("Fish: ")
-                    append(resolveFishCommonName(result.first, fish))
-                    val scientificName = fish?.scientificName
-                    if (!scientificName.isNullOrBlank()) {
-                        append("\nScientific Name: ")
-                        append(scientificName)
-                    }
-                    append("\nConfidence: ")
-                    append(String.format(Locale.US, "%.2f%%", result.second * 100f))
-                    append("\nInference: ")
+                    append(getString(R.string.analysis_in_progress))
+                    append(" ")
                     append(modelClassifier.lastInferenceTimeMs)
                     append(" ms")
                 }
+                currentPredictedFish = fish
+                selectedFishOverride = null
+                currentPredictedCommonName = resolveFishCommonName(result.first, fish)
+                currentConfidencePercent = result.second * 100f
+                bindFishDetail(
+                    commonName = currentPredictedCommonName,
+                    scientificName = fish?.scientificName,
+                    confidencePercent = currentConfidencePercent
+                )
                 updateUi(UiState.ANALYZED)
             }
         }.start()
@@ -453,7 +516,272 @@ class AnalyzeActivity : AppCompatActivity() {
         selectedImageUri = null
         selectedImageView.setImageDrawable(null)
         resultText.text = ""
+        currentPredictedFish = null
+        selectedFishOverride = null
+        currentPredictedCommonName = ""
+        currentConfidencePercent = 0f
+        resetFishDetailPlaceholders()
         updateUi(UiState.CAPTURE)
+    }
+
+    private fun onEditCorrectPressed() {
+        if (uiState != UiState.ANALYZED) {
+            showToast(getString(R.string.analyze_before_edit))
+            return
+        }
+
+        val cachedCatalog = fishCatalogCache
+        if (!cachedCatalog.isNullOrEmpty()) {
+            showFishPickerDialog(cachedCatalog)
+            return
+        }
+
+        Thread {
+            val catalog = loadCatalogForPicker()
+            runOnUiThread {
+                if (catalog.isEmpty()) {
+                    showToast(getString(R.string.fish_catalog_unavailable))
+                    return@runOnUiThread
+                }
+                fishCatalogCache = catalog
+                showFishPickerDialog(catalog)
+            }
+        }.start()
+    }
+
+    private fun loadCatalogForPicker(): List<AllFishEntity> {
+        val daoCatalog = fishDao.getAll()
+        if (daoCatalog.isNotEmpty()) return daoCatalog
+
+        // Fallback to labels parsed from assets when DB seed has not completed yet.
+        return fishLabelById.entries
+            .sortedBy { it.key }
+            .map { (id, commonName) ->
+                AllFishEntity(
+                    fishId = id,
+                    commonName = commonName,
+                    scientificName = "",
+                    a = null,
+                    b = null
+                )
+            }
+    }
+
+    private fun showFishPickerDialog(catalog: List<AllFishEntity>) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_fish_picker, null)
+        val searchInput = dialogView.findViewById<EditText>(R.id.edit_search_fish)
+        val listView = dialogView.findViewById<ListView>(R.id.list_fish_names)
+        val noResultsText = dialogView.findViewById<TextView>(R.id.text_no_fish_results)
+
+        val filtered = catalog.toMutableList()
+        val labels = filtered.map { it.commonName }.toMutableList()
+        val adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, labels)
+        listView.adapter = adapter
+
+        fun refreshList(query: String) {
+            val next = if (query.isBlank()) {
+                catalog
+            } else {
+                catalog.filter { it.commonName.contains(query, ignoreCase = true) }
+            }
+
+            filtered.clear()
+            filtered.addAll(next)
+            labels.clear()
+            labels.addAll(next.map { it.commonName })
+            adapter.notifyDataSetChanged()
+            noResultsText.visibility = if (next.isEmpty()) View.VISIBLE else View.GONE
+        }
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.edit_correct)
+            .setView(dialogView)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        listView.setOnItemClickListener { _, _, position, _ ->
+            val selectedFish = filtered.getOrNull(position) ?: return@setOnItemClickListener
+            selectedFishOverride = selectedFish
+            bindFishDetail(
+                commonName = selectedFish.commonName,
+                scientificName = selectedFish.scientificName.takeIf { it.isNotBlank() },
+                confidencePercent = currentConfidencePercent
+            )
+            dialog.dismiss()
+        }
+
+        searchInput.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+
+            override fun afterTextChanged(s: Editable?) {
+                refreshList(s?.toString().orEmpty().trim())
+            }
+        })
+
+        dialog.show()
+    }
+
+    private fun onConfirmSpeciesPressed() {
+        if (uiState != UiState.ANALYZED) {
+            showToast(getString(R.string.analyze_before_confirm))
+            return
+        }
+
+        val imageUri = selectedImageUri
+        if (imageUri == null) {
+            showToast(getString(R.string.select_image_first))
+            return
+        }
+
+        val finalFish = selectedFishOverride ?: currentPredictedFish
+        val finalCommonName = finalFish?.commonName
+            ?: currentPredictedCommonName
+                .takeIf { it.isNotBlank() }
+            ?: getString(R.string.fish_name_placeholder)
+
+        val finalScientificName = finalFish?.scientificName
+            ?: scientificNameText.text.toString()
+                .takeIf { it.isNotBlank() }
+            ?: getString(R.string.scientific_name_placeholder)
+
+        val detailIntent = Intent(this, DetailAnalyzeActivity::class.java).apply {
+            putExtra(DetailAnalyzeActivity.EXTRA_IMAGE_URI, imageUri.toString())
+            putExtra(DetailAnalyzeActivity.EXTRA_FISH_ID, finalFish?.fishId ?: -1)
+            putExtra(DetailAnalyzeActivity.EXTRA_FISH_NAME, finalCommonName)
+            putExtra(DetailAnalyzeActivity.EXTRA_SCIENTIFIC_NAME, finalScientificName)
+            putExtra(DetailAnalyzeActivity.EXTRA_CONFIDENCE_PERCENT, currentConfidencePercent)
+            putExtra(DetailAnalyzeActivity.EXTRA_CAPTURE_TIME_MILLIS, captureTimeMillis)
+            putExtra(DetailAnalyzeActivity.EXTRA_LOCATION_NAME, capturePlaceName)
+            putExtra(DetailAnalyzeActivity.EXTRA_CAPTURE_TIME_TEXT, captureTimeText.text.toString())
+            putExtra(DetailAnalyzeActivity.EXTRA_LOCATION_TEXT, locationNameText.text.toString())
+            putExtra(DetailAnalyzeActivity.EXTRA_LENGTH, Float.NaN)
+            putExtra(DetailAnalyzeActivity.EXTRA_WEIGHT, Float.NaN)
+            putExtra(DetailAnalyzeActivity.EXTRA_FRESHNESS_SCORE, Float.NaN)
+            captureLatitude?.let { putExtra(DetailAnalyzeActivity.EXTRA_LATITUDE, it) }
+            captureLongitude?.let { putExtra(DetailAnalyzeActivity.EXTRA_LONGITUDE, it) }
+        }
+
+        startActivity(detailIntent)
+    }
+
+    private fun bindFishDetail(commonName: String, scientificName: String?, confidencePercent: Float) {
+        fishNameText.text = commonName.uppercase(Locale.getDefault())
+        scientificNameText.text = scientificName?.takeIf { it.isNotBlank() }
+            ?: getString(R.string.scientific_name_placeholder)
+        confidenceText.text = getString(R.string.ai_confidence_format, confidencePercent)
+        bindCaptureMetadata()
+    }
+
+    private fun resetFishDetailPlaceholders() {
+        fishNameText.text = getString(R.string.fish_name_placeholder)
+        scientificNameText.text = getString(R.string.scientific_name_placeholder)
+        confidenceText.text = getString(R.string.ai_confidence_placeholder)
+        captureTimeMillis = 0L
+        capturePlaceName = getString(R.string.location_placeholder)
+        captureLatitude = null
+        captureLongitude = null
+        bindCaptureMetadata()
+    }
+
+    private fun primeCaptureMetadata() {
+        captureTimeMillis = System.currentTimeMillis()
+        capturePlaceName = getString(R.string.location_placeholder)
+        captureLatitude = null
+        captureLongitude = null
+        bindCaptureMetadata()
+        requestCaptureLocationIfNeeded()
+    }
+
+    private fun bindCaptureMetadata() {
+        captureTimeText.text = if (captureTimeMillis <= 0L) {
+            getString(R.string.capture_time_placeholder)
+        } else {
+            val formatter = SimpleDateFormat(getString(R.string.capture_time_format), Locale.getDefault())
+            formatter.format(Date(captureTimeMillis))
+        }
+
+        locationNameText.text = capturePlaceName.ifBlank { getString(R.string.location_unavailable) }
+        coordinatesText.text = if (captureLatitude != null && captureLongitude != null) {
+            getString(R.string.coordinates_format, captureLatitude, captureLongitude)
+        } else {
+            getString(R.string.coordinates_placeholder)
+        }
+    }
+
+    private fun requestCaptureLocationIfNeeded() {
+        if (hasAnyLocationPermission()) {
+            fetchCaptureLocationAsync()
+            return
+        }
+
+        locationPermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+    }
+
+    private fun fetchCaptureLocationAsync() {
+        Thread {
+            val location = getBestLastKnownLocation()
+            val placeName = if (location == null) {
+                getString(R.string.location_unavailable)
+            } else {
+                resolvePlaceName(location.latitude, location.longitude)
+            }
+
+            runOnUiThread {
+                capturePlaceName = placeName
+                captureLatitude = location?.latitude
+                captureLongitude = location?.longitude
+                bindCaptureMetadata()
+            }
+        }.start()
+    }
+
+    private fun getBestLastKnownLocation(): Location? {
+        val locationManager = getSystemService(LocationManager::class.java) ?: return null
+        val providers = try {
+            locationManager.getProviders(true)
+        } catch (_: Exception) {
+            emptyList()
+        }
+
+        var bestLocation: Location? = null
+        providers.forEach { provider ->
+            val lastKnown = try {
+                locationManager.getLastKnownLocation(provider)
+            } catch (_: SecurityException) {
+                null
+            }
+
+            if (lastKnown != null && (bestLocation == null || lastKnown.accuracy < bestLocation.accuracy)) {
+                bestLocation = lastKnown
+            }
+        }
+        return bestLocation
+    }
+
+    private fun resolvePlaceName(latitude: Double, longitude: Double): String {
+        if (!Geocoder.isPresent()) return getString(R.string.location_unavailable)
+
+        return try {
+            val geocoder = Geocoder(this, Locale.getDefault())
+            @Suppress("DEPRECATION")
+            val addresses = geocoder.getFromLocation(latitude, longitude, 1)
+            val address = addresses?.firstOrNull()
+            address?.locality
+                ?: address?.subAdminArea
+                ?: address?.adminArea
+                ?: address?.countryName
+                ?: getString(R.string.location_unavailable)
+        } catch (e: Exception) {
+            Log.w("AnalyzeActivity", "Unable to resolve place name", e)
+            getString(R.string.location_unavailable)
+        }
     }
 
     private fun createTempImageFile(prefix: String): File {
@@ -470,6 +798,20 @@ class AnalyzeActivity : AppCompatActivity() {
             this,
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    private fun hasAnyLocationPermission(): Boolean {
+        val fineGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        val coarseGranted = ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        return fineGranted || coarseGranted
     }
 
     private fun showToast(message: String) {

@@ -15,6 +15,11 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
+        buildConfigField(
+            "String",
+            "OSM_USER_AGENT",
+            "\"FishAI/1.0 (Android; contact: support@fishai.app)\""
+        )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,6 +41,7 @@ android {
         jvmTarget = "11"
     }
     buildFeatures {
+        buildConfig = true
         compose = true
         mlModelBinding = true
     }
@@ -53,6 +59,7 @@ dependencies {
     implementation("androidx.drawerlayout:drawerlayout:1.1.1")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.cardview:cardview:1.0.0")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
@@ -64,10 +71,12 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.2")
     implementation("com.github.yalantis:ucrop:2.2.10")
     implementation(libs.tensorflow.lite.api)
+    implementation(libs.tensorflow.lite.runtime)
     implementation(libs.play.services.tflite.java)
     implementation(libs.play.services.tflite.gpu)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation("org.mapsforge:mapsforge-map-android:0.24.0")
     kapt(libs.androidx.room.compiler)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

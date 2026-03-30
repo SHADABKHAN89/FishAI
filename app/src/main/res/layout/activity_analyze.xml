@@ -4,7 +4,7 @@
 	android:id="@+id/analyze_root"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	android:background="#000000">
+	android:background="#FFF3E0"> <!-- Light Orange Background -->
 
 	<include
 		android:id="@+id/camera_module_section"
@@ -22,8 +22,20 @@
 		android:layout_marginHorizontal="16dp"
 		android:layout_marginTop="8dp"
 		android:gravity="center"
-		android:textColor="#FFFFFF"
+		android:textColor="#E65100"
 		android:textSize="15sp"
+		android:textStyle="bold"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/analyze_controls" />
+
+	<include
+		android:id="@+id/fish_detail_section"
+		layout="@layout/fish_detail"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="0dp"
 		android:visibility="gone"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
@@ -34,31 +46,38 @@
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:layout_marginHorizontal="16dp"
-		android:layout_marginTop="12dp"
+		android:layout_marginTop="8dp"
 		android:gravity="center"
 		android:orientation="horizontal"
 		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/analysis_result">
+		app:layout_constraintTop_toBottomOf="@id/camera_module_section">
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/button_retry"
 			android:layout_width="0dp"
-			android:layout_height="wrap_content"
+			android:layout_height="56dp"
 			android:layout_marginEnd="8dp"
 			android:layout_weight="1"
-			android:text="@string/retry" />
+			android:text="@string/retry"
+			android:textColor="#E65100"
+			android:textSize="16sp"
+			android:textStyle="bold"
+			app:backgroundTint="#FFE0B2" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/button_analyze_image"
 			android:layout_width="0dp"
-			android:layout_height="wrap_content"
+			android:layout_height="56dp"
 			android:layout_marginStart="8dp"
 			android:layout_marginEnd="8dp"
 			android:layout_weight="1"
-			android:text="@string/analyze" />
+			android:text="@string/analyze"
+			android:textColor="#FFFFFF"
+			android:textSize="16sp"
+			android:textStyle="bold"
+			app:backgroundTint="#FF6D00" />
 
 		<ImageButton
 			android:id="@+id/button_forward"
@@ -69,7 +88,7 @@
 			android:contentDescription="@string/next_analysis"
 			android:padding="8dp"
 			android:src="@android:drawable/ic_media_next"
-			app:tint="#FFFFFF" />
+			app:tint="#FF6D00" /> <!-- Orange Icon -->
 	</LinearLayout>
 
 	<include
@@ -82,4 +101,3 @@
 		app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
-
