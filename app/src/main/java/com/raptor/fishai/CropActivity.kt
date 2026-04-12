@@ -99,7 +99,7 @@ class CropActivity : AppCompatActivity() {
     }
 
     private fun createTempImageFile(prefix: String): File {
-        val imageDir = File(cacheDir, "analysis_images")
+        val imageDir = File(filesDir, "analysis_images")
         if (!imageDir.exists()) {
             imageDir.mkdirs()
         }
@@ -107,5 +107,3 @@ class CropActivity : AppCompatActivity() {
         return File.createTempFile("${prefix}_", ".jpg", imageDir)
     }
 }
-
-

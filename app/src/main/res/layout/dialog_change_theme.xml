@@ -1,38 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="20dp">
 
-    <RadioGroup
+    <com.google.android.material.button.MaterialButtonToggleGroup
         android:id="@+id/group_theme"
+        style="@style/SegmentedToggleGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        app:selectionRequired="true"
+        app:singleSelection="true">
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/theme_light"
-            style="@style/ModernChoiceRadio"
-            android:layout_width="match_parent"
+            style="@style/SegmentedToggleButton"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/theme_light" />
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/theme_dark"
-            style="@style/ModernChoiceRadio"
-            android:layout_width="match_parent"
+            style="@style/SegmentedToggleButton"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/theme_dark" />
 
-        <com.google.android.material.radiobutton.MaterialRadioButton
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/theme_system"
-            style="@style/ModernChoiceRadio"
-            android:layout_width="match_parent"
+            style="@style/SegmentedToggleButton"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:text="@string/theme_system" />
 
-    </RadioGroup>
+    </com.google.android.material.button.MaterialButtonToggleGroup>
 
 </LinearLayout>
 

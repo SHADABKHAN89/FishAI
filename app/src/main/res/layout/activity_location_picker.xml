@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/location_picker_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_background">
+
+    <LinearLayout
+        android:id="@+id/location_search_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <EditText
+            android:id="@+id/input_location_search"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_rounded_top_white"
+            android:hint="@string/location_search_hint"
+            android:imeOptions="actionSearch"
+            android:inputType="text"
+            android:paddingHorizontal="12dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_label" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_search_location"
+            style="@style/PrimaryActionButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:text="@string/search"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <org.mapsforge.map.android.view.MapView
+        android:id="@+id/location_picker_map"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/button_save_manual_location"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/location_search_bar" />
+
+    <ImageView
+        android:id="@+id/center_pin"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:contentDescription="@null"
+        app:layout_constraintBottom_toBottomOf="@id/location_picker_map"
+        app:layout_constraintEnd_toEndOf="@id/location_picker_map"
+        app:layout_constraintStart_toStartOf="@id/location_picker_map"
+        app:layout_constraintTop_toTopOf="@id/location_picker_map"
+        app:srcCompat="@drawable/map_pin" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/button_save_manual_location"
+        style="@style/PrimaryActionButton"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_margin="16dp"
+        android:text="@string/save_location"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:cornerRadius="14dp"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+

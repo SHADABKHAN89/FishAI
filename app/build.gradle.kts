@@ -71,7 +71,6 @@ dependencies {
     implementation("androidx.camera:camera-view:1.4.2")
     implementation("com.github.yalantis:ucrop:2.2.10")
     implementation(libs.tensorflow.lite.api)
-    implementation(libs.tensorflow.lite.runtime)
     implementation(libs.play.services.tflite.java)
     implementation(libs.play.services.tflite.gpu)
     implementation(libs.androidx.room.runtime)

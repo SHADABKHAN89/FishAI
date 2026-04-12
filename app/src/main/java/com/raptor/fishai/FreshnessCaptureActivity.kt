@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.view.Surface
 import android.view.View
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -39,6 +40,7 @@ class FreshnessCaptureActivity : AppCompatActivity() {
     private lateinit var buttonGallery: View
     private lateinit var buttonCancel: MaterialButton
     private lateinit var buttonUseScore: MaterialButton
+    private lateinit var actionButtonsRow: LinearLayout
     private lateinit var scoreText: TextView
     private lateinit var statusText: TextView
 
@@ -56,6 +58,36 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                 startCameraPreview()
             } else {
                 Toast.makeText(this, R.string.camera_permission_required, Toast.LENGTH_SHORT).show()
+            }
+        }
+
+    private val galleryPickerLauncher =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri == null) return@registerForActivityResult
+
+            try {
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
+                // Some providers do not allow persistable grants; reading can still work.
+            }
+
+            launchSquareCrop(uri)
+        }
+
+    private val cropLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == RESULT_OK) {
+                val outputUri = result.data?.data ?: return@registerForActivityResult
+                runFreshnessPrediction(outputUri)
+                return@registerForActivityResult
+            }
+
+            val cropError = result.data?.getStringExtra(CropActivity.EXTRA_CROP_ERROR)
+            if (!cropError.isNullOrBlank()) {
+                statusText.text = cropError
             }
         }
 
@@ -78,11 +110,12 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         buttonGallery = findViewById(R.id.button_gallery)
         buttonCancel = findViewById(R.id.button_cancel_freshness)
         buttonUseScore = findViewById(R.id.button_use_freshness)
+        actionButtonsRow = findViewById(R.id.layout_freshness_actions)
         scoreText = findViewById(R.id.text_freshness_score)
         statusText = findViewById(R.id.text_freshness_status)
 
         regressor = FishQualityRegressor(applicationContext)
-        buttonGallery.visibility = View.GONE
+        updateActionButtonsVisibility(false)
 
         regressor?.initializationError?.let { initError ->
             statusText.text = getString(R.string.freshness_init_failed_format, initError)
@@ -90,6 +123,14 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         }
 
         buttonShutter.setOnClickListener { captureFromCamera() }
+        buttonGallery.setOnClickListener {
+            if (isCaptureInProgress) return@setOnClickListener
+            if (regressor?.initializationError != null) {
+                Toast.makeText(this, R.string.freshness_model_unavailable, Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            galleryPickerLauncher.launch(arrayOf("image/*"))
+        }
         buttonCancel.setOnClickListener {
             setResult(RESULT_CANCELED)
             finish()
@@ -104,7 +145,31 @@ class FreshnessCaptureActivity : AppCompatActivity() {
             finish()
         }
 
+        bindBottomNavigation()
         ensureCameraReady()
+    }
+
+    private fun bindBottomNavigation() {
+        BottomNavUi.applySelection(this, R.id.nav_analyze)
+        BottomNavUi.bindAskAiComingSoon(this)
+
+        findViewById<View>(R.id.nav_analyze)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_analyze)
+            startActivity(Intent(this, AnalyzeActivity::class.java))
+            finish()
+        }
+
+        findViewById<View>(R.id.nav_history)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_history)
+            startActivity(Intent(this, PreviousCatchActivity::class.java))
+            finish()
+        }
+
+        findViewById<View>(R.id.nav_map)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_map)
+            startActivity(Intent(this, MapActivity::class.java))
+            finish()
+        }
     }
 
     override fun onStop() {
@@ -180,8 +245,10 @@ class FreshnessCaptureActivity : AppCompatActivity() {
         }
 
         isCaptureInProgress = true
+        pendingScore = null
         buttonShutter.isEnabled = false
         buttonUseScore.isEnabled = false
+        updateActionButtonsVisibility(false)
         statusText.text = getString(R.string.freshness_processing)
 
         val outputFile = createTempImageFile()
@@ -216,8 +283,14 @@ class FreshnessCaptureActivity : AppCompatActivity() {
 
     private fun runFreshnessPrediction(imageUri: Uri) {
         pendingImageUri = imageUri
+        pendingScore = null
         capturedImageView.setImageURI(imageUri)
         capturedImageView.visibility = View.VISIBLE
+        isCaptureInProgress = true
+        buttonShutter.isEnabled = false
+        buttonUseScore.isEnabled = false
+        updateActionButtonsVisibility(false)
+        statusText.text = getString(R.string.freshness_processing)
 
         Thread {
             val score = regressor?.predict(imageUri)
@@ -234,6 +307,7 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                     } else {
                         getString(R.string.freshness_failed_reason_format, reason)
                     }
+                    updateActionButtonsVisibility(false)
                     return@runOnUiThread
                 }
 
@@ -244,12 +318,21 @@ class FreshnessCaptureActivity : AppCompatActivity() {
                     regressor?.interpretScore(score).orEmpty()
                 )
                 buttonUseScore.isEnabled = true
+                updateActionButtonsVisibility(true)
             }
         }.start()
     }
 
+    private fun launchSquareCrop(sourceUri: Uri) {
+        cropLauncher.launch(CropActivity.createIntent(this, sourceUri))
+    }
+
+    private fun updateActionButtonsVisibility(show: Boolean) {
+        actionButtonsRow.visibility = if (show) View.VISIBLE else View.GONE
+    }
+
     private fun createTempImageFile(): File {
-        val freshnessDir = File(cacheDir, "freshness").apply { mkdirs() }
+        val freshnessDir = File(filesDir, "freshness").apply { mkdirs() }
         return File.createTempFile("freshness_", ".jpg", freshnessDir)
     }
 }

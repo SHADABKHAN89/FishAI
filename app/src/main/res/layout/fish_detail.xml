@@ -8,9 +8,10 @@
 
     <!-- AI Confidence Badge -->
     <androidx.cardview.widget.CardView
+        android:id="@+id/section_ai_confidence"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="#0B2B42"
+        app:cardBackgroundColor="@color/card_dark_background"
         app:cardCornerRadius="4dp"
         app:cardElevation="0dp">
 
@@ -27,7 +28,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/ai_confidence_placeholder"
-                android:textColor="#FFFFFF"
+                android:textColor="@color/text_primary"
                 android:textSize="10sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -40,7 +41,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="@string/fish_name_placeholder"
-        android:textColor="#0B192C"
+        android:textColor="@color/text_primary"
         android:textSize="28sp"
         android:textStyle="bold" />
 
@@ -49,11 +50,31 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="@string/scientific_name_placeholder"
-        android:textColor="#7C8A9C"
+        android:textColor="@color/text_secondary"
         android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/label_fish_facts"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="@string/fish_facts_label"
+        android:textColor="@color/text_secondary"
+        android:textSize="9sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/text_fish_facts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/fish_facts_placeholder"
+        android:textColor="@color/text_primary"
+        android:textSize="13sp" />
 
     <!-- Buttons -->
     <LinearLayout
+        android:id="@+id/section_species_actions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
@@ -68,7 +89,7 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="#F0F2F5"
+            app:cardBackgroundColor="@color/card_secondary_background"
             app:cardCornerRadius="4dp"
             app:cardElevation="0dp">
 
@@ -78,7 +99,7 @@
                 android:layout_gravity="center"
                 android:paddingVertical="16dp"
                 android:text="@string/edit_correct"
-                android:textColor="#0B192C"
+                android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </androidx.cardview.widget.CardView>
@@ -92,7 +113,7 @@
             android:layout_weight="1"
             android:clickable="true"
             android:focusable="true"
-            app:cardBackgroundColor="#FF6D00"
+            app:cardBackgroundColor="@color/accent_orange"
             app:cardCornerRadius="4dp"
             app:cardElevation="0dp">
 
@@ -103,7 +124,7 @@
                 android:paddingVertical="16dp"
                 android:text="@string/confirm_species"
                 android:textAlignment="center"
-                android:textColor="#662B00"
+                android:textColor="@color/on_accent"
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </androidx.cardview.widget.CardView>
@@ -111,16 +132,17 @@
 
     <!-- Geolocation -->
     <LinearLayout
+        android:id="@+id/section_geolocation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:background="#F8F9FA"
+        android:background="@color/card_secondary_background"
         android:orientation="horizontal">
 
         <View
             android:layout_width="2dp"
             android:layout_height="match_parent"
-            android:background="#0B192C" />
+            android:background="@color/accent_orange" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -132,42 +154,69 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/geolocation_data"
-                android:textColor="#7C8A9C"
+                android:textColor="@color/text_secondary"
                 android:textSize="9sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/text_location_name"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="@string/location_placeholder"
-                android:textColor="#0B192C"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/text_coordinates"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/coordinates_placeholder"
-                android:textColor="#B0BEC5"
-                android:textSize="10sp" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/text_location_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/location_placeholder"
+                        android:textColor="@color/text_primary"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/text_coordinates"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/coordinates_placeholder"
+                        android:textColor="@color/text_label"
+                        android:textSize="10sp" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/button_edit_location"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_gravity="center_vertical"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/edit_location"
+                    android:padding="8dp"
+                    android:src="@android:drawable/ic_menu_edit"
+                    app:tint="@color/accent_orange" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
     <!-- Date & Time -->
     <LinearLayout
+        android:id="@+id/section_capture_time"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:background="#F8F9FA"
+        android:background="@color/card_secondary_background"
         android:orientation="horizontal">
 
         <View
             android:layout_width="2dp"
             android:layout_height="match_parent"
-            android:background="#0B192C" />
+            android:background="@color/accent_orange" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -179,7 +228,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/capture_time"
-                android:textColor="#7C8A9C"
+                android:textColor="@color/text_secondary"
                 android:textSize="9sp"
                 android:textStyle="bold" />
 
@@ -189,7 +238,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/capture_time_placeholder"
-                android:textColor="#0B192C"
+                android:textColor="@color/text_primary"
                 android:textSize="14sp"
                 android:textStyle="bold" />
         </LinearLayout>

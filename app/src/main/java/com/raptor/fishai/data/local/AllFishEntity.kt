@@ -14,9 +14,11 @@ data class AllFishEntity(
     @field:ColumnInfo(name = "Scientific Name")
     val scientificName: String,
     @field:ColumnInfo(name = "a")
-    val a: String?,
+    val a: Float?,
     @field:ColumnInfo(name = "b")
-    val b: String?
+    val b: Float?,
+    @field:ColumnInfo(name = "facts")
+    val facts: String?
 )
 
 

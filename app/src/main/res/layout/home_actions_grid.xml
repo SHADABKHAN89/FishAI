@@ -4,16 +4,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="16dp"
+    android:background="?android:colorBackground">
 
     <!-- ANALYZE CARD -->
     <androidx.cardview.widget.CardView
         android:id="@+id/card_analyze"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:cardBackgroundColor="#FF6D00"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="4dp">
+        app:cardBackgroundColor="@color/accent_orange"
+        app:cardCornerRadius="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -27,17 +27,19 @@
                 android:id="@+id/logo_analyze"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:backgroundTint="#FFFFFF"
                 android:contentDescription="Analyze Icon"
                 android:scaleType="centerInside"
-                android:src="@drawable/camera" />
+                android:src="@drawable/camera"
+                app:tint="#FFFFFF" />
 
             <!-- TITLE -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="ANALYZE"
-                android:textColor="#000000"
+                android:text="@string/analyze_heading"
+                android:textColor="@color/on_accent"
                 android:textSize="20sp"
                 android:textStyle="bold" />
 
@@ -46,9 +48,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="INSTANT SPECIES IDENTIFICATION VIA NEURAL NETWORK"
-                android:textColor="#3E2723"
-                android:textSize="10sp" />
+                android:text="@string/analyze_subtext"
+                android:textColor="@color/on_accent"
+                android:textSize="11sp" />
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>
@@ -59,9 +61,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        app:cardBackgroundColor="#E0E0E0"
-        app:cardCornerRadius="8dp"
-        app:cardElevation="4dp">
+        app:cardBackgroundColor="@color/card_default_background"
+        app:cardCornerRadius="8dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -76,26 +77,26 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <!-- LOGO -->
                 <ImageView
                     android:id="@+id/logo_history"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
                     android:contentDescription="History Icon"
                     android:scaleType="centerInside"
-                    android:src="@drawable/history" />
+                    android:src="@drawable/history"
+                    app:tint="@color/charcoal_text" />
 
                 <!-- TAG -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:background="#455A64"
+                    android:background="@color/card_dark_background"
                     android:paddingHorizontal="6dp"
                     android:paddingVertical="2dp"
-                    android:text="LOGS"
-                    android:textColor="#FFFFFF"
-                    android:textSize="10sp"
+                    android:text="@string/previous_catch_tag"
+                    android:textColor="@color/on_accent"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -104,8 +105,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:text="PREVIOUS CATCH"
-                android:textColor="#000000"
+                android:text="@string/previous_catch_heading"
+                android:textColor="@color/text_secondary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -113,9 +114,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="REVIEW YOUR EXPEDITION LOGBOOK"
-                android:textColor="#616161"
-                android:textSize="10sp" />
+                android:text="@string/previous_catch_subtext"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
 
         </LinearLayout>
     </androidx.cardview.widget.CardView>

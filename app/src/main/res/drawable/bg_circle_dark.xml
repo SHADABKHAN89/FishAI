@@ -4,7 +4,7 @@
     <!-- Outer Circle (Black Ring) -->
     <item>
         <shape android:shape="oval">
-            <solid android:color="#000000"/>
+            <solid android:color="@color/text_primary"/>
         </shape>
     </item>
 
@@ -15,7 +15,7 @@
         android:right="6dp"
         android:bottom="6dp">
         <shape android:shape="oval">
-            <solid android:color="#FFFFFF"/>
+            <solid android:color="@color/card_default_background"/>
         </shape>
     </item>
 

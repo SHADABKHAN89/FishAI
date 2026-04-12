@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 
 @Dao
 interface PreviousCatchDao {
@@ -20,5 +21,11 @@ interface PreviousCatchDao {
 
     @Query("DELETE FROM previousCatch WHERE `Catch Id` = :catchId")
     fun deleteByCatchId(catchId: Int): Int
+
+    @Query("SELECT * FROM previousCatch WHERE `Catch Id` = :catchId LIMIT 1")
+    fun getByCatchId(catchId: Int): PreviousCatchEntity?
+
+    @Update
+    fun update(entry: PreviousCatchEntity): Int
 }
 

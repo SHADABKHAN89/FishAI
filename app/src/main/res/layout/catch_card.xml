@@ -5,7 +5,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
-    app:cardBackgroundColor="#F8F9FA"
+    app:cardBackgroundColor="@color/card_default_background"
     app:cardCornerRadius="8dp"
     app:cardElevation="4dp"
     app:strokeWidth="0dp">
@@ -25,14 +25,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:scaleType="centerCrop"
-                android:src="@drawable/pfp" />
+                android:src="@color/beige_on_dark" />
         </FrameLayout>
 
         <!-- Middle Section: Information -->
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="16dp">
+            android:padding="8dp">
 
             <!-- Verified Badge -->
             <LinearLayout
@@ -40,51 +40,51 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:background="#0B2B42"
+                android:background="@color/card_dark_background"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="8dp"
                 android:paddingVertical="4dp"
-                app:layout_constraintEnd_toStartOf="@id/button_delete_catch"
+                app:layout_constraintEnd_toStartOf="@id/button_more_actions"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <ImageView
                     android:layout_width="10dp"
                     android:layout_height="10dp"
                     android:src="@android:drawable/checkbox_on_background"
-                    app:tint="#FFFFFF" />
+                    app:tint="@color/text_primary" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
                     android:text="VERIFIED"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/text_primary"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
             <ImageButton
-                android:id="@+id/button_delete_catch"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:background="#FF6D00"
-                android:contentDescription="@string/delete_catch"
-                android:padding="5dp"
-                android:src="@android:drawable/ic_menu_delete"
+                android:id="@+id/button_more_actions"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:padding="8dp"
+                android:scaleType="centerCrop"
+                android:src="@drawable/dots"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
-                app:tint="#FFFFFF" />
+                app:tint="@color/text_primary" />
 
             <!-- Fish Name -->
             <TextView
                 android:id="@+id/text_fish_name"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="16dp"
+                android:layout_marginEnd="8dp"
                 android:text="LARGEMOUTH\nBASS"
-                android:textColor="#0B192C"
-                android:textSize="22sp"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@id/badge_verified"
                 app:layout_constraintStart_toStartOf="parent"
@@ -97,7 +97,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:text="MICROPTERUS SALMOIDES"
-                android:textColor="#C75C10"
+                android:textColor="@color/accent_orange"
                 android:textSize="10sp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -109,8 +109,8 @@
                 android:id="@+id/divider"
                 android:layout_width="0dp"
                 android:layout_height="1dp"
-                android:layout_marginTop="16dp"
-                android:background="#E0E4E8"
+                android:layout_marginTop="8dp"
+                android:background="@color/card_stroke"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/text_scientific_name" />
@@ -120,7 +120,7 @@
                 android:id="@+id/layout_weight"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical"
                 app:layout_constraintEnd_toStartOf="@id/layout_date"
                 app:layout_constraintStart_toStartOf="parent"
@@ -129,36 +129,30 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="WEIGHT"
-                    android:textColor="#7C8A9C"
+                    android:text="WEIGHT &amp; LENGTH"
+                    android:textColor="@color/text_secondary"
                     android:textSize="9sp"
                     android:textStyle="bold" />
 
-                <LinearLayout
+                <TextView
+                    android:id="@+id/text_weight_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:orientation="horizontal">
+                    android:text="5.82 lbs"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/text_weight_value"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="5.82"
-                        android:textColor="#0B192C"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="2dp"
-                        android:text="LBS"
-                        android:textColor="#0B192C"
-                        android:textSize="10sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/text_length_value"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="420.00 mm"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Date Section -->
@@ -166,7 +160,7 @@
                 android:id="@+id/layout_date"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/layout_weight"
@@ -176,7 +170,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="DATE"
-                    android:textColor="#7C8A9C"
+                    android:textColor="@color/text_secondary"
                     android:textSize="9sp"
                     android:textStyle="bold" />
 
@@ -186,7 +180,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:text="OCT 14, 2023"
-                    android:textColor="#0B192C"
+                    android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -196,7 +190,7 @@
                 android:id="@+id/layout_location"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:orientation="vertical"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -206,7 +200,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="LOCATION"
-                    android:textColor="#7C8A9C"
+                    android:textColor="@color/text_secondary"
                     android:textSize="9sp"
                     android:textStyle="bold" />
 
@@ -221,7 +215,7 @@
                         android:layout_width="12dp"
                         android:layout_height="12dp"
                         android:src="@android:drawable/ic_menu_mylocation"
-                        app:tint="#C75C10" />
+                        app:tint="@color/accent_orange" />
 
                     <TextView
                         android:id="@+id/text_location"
@@ -229,11 +223,24 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:text="LAKE OKEECHOBEE, FL"
-                        android:textColor="#0B192C"
+                        android:textColor="@color/text_primary"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_navigate"
+                style="@style/PrimaryActionButton"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/navigate"
+                android:textStyle="bold"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layout_location" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

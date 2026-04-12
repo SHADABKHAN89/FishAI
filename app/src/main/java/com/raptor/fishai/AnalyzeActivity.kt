@@ -48,7 +48,13 @@ import java.util.regex.Pattern
 class AnalyzeActivity : AppCompatActivity() {
 
     companion object {
-        private const val EXTRA_SOURCE_URI = "extra_source_uri"
+        const val EXTRA_SOURCE_URI = "extra_source_uri"
+        const val EXTRA_REANALYZE_COMPACT_MODE = "extra_reanalyze_compact_mode"
+        const val EXTRA_RESULT_FISH_ID = "extra_result_fish_id"
+        const val EXTRA_RESULT_FISH_NAME = "extra_result_fish_name"
+        const val EXTRA_RESULT_SCIENTIFIC_NAME = "extra_result_scientific_name"
+        const val EXTRA_RESULT_CONFIDENCE_PERCENT = "extra_result_confidence_percent"
+        const val EXTRA_RESULT_IMAGE_URI = "extra_result_image_uri"
         private const val EXTRA_CROP_ERROR = "extra_crop_error"
     }
 
@@ -75,10 +81,17 @@ class AnalyzeActivity : AppCompatActivity() {
     private lateinit var buttonConfirmSpecies: View
     private lateinit var fishNameText: TextView
     private lateinit var scientificNameText: TextView
+    private lateinit var factsText: TextView
     private lateinit var confidenceText: TextView
     private lateinit var locationNameText: TextView
     private lateinit var coordinatesText: TextView
     private lateinit var captureTimeText: TextView
+    private lateinit var buttonEditLocation: ImageButton
+    private lateinit var confidenceSection: View
+    private lateinit var factsLabel: TextView
+    private lateinit var speciesActionsSection: View
+    private lateinit var geolocationSection: View
+    private lateinit var captureTimeSection: View
 
     private var cameraProvider: ProcessCameraProvider? = null
     private var imageCapture: ImageCapture? = null
@@ -95,11 +108,13 @@ class AnalyzeActivity : AppCompatActivity() {
     private var capturePlaceName: String = ""
     private var captureLatitude: Double? = null
     private var captureLongitude: Double? = null
+    private var isManualLocationOverride: Boolean = false
     private var currentPredictedFish: AllFishEntity? = null
     private var selectedFishOverride: AllFishEntity? = null
     private var currentPredictedCommonName: String = ""
     private var currentConfidencePercent: Float = 0f
     private var fishCatalogCache: List<AllFishEntity>? = null
+    private var isReanalyzeCompactMode: Boolean = false
 
     private val cameraPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -152,12 +167,33 @@ class AnalyzeActivity : AppCompatActivity() {
             }
         }
 
+    private val manualLocationPickerLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode != RESULT_OK) return@registerForActivityResult
+
+            val data = result.data ?: return@registerForActivityResult
+            val latitude = data.getDoubleExtra(LocationPickerActivity.EXTRA_SELECTED_LATITUDE, Double.NaN)
+            val longitude = data.getDoubleExtra(LocationPickerActivity.EXTRA_SELECTED_LONGITUDE, Double.NaN)
+            if (latitude.isNaN() || longitude.isNaN()) return@registerForActivityResult
+
+            val locationName = data.getStringExtra(LocationPickerActivity.EXTRA_SELECTED_LOCATION_NAME)
+                .orEmpty()
+                .ifBlank { getString(R.string.location_unavailable) }
+
+            isManualLocationOverride = true
+            captureLatitude = latitude
+            captureLongitude = longitude
+            capturePlaceName = locationName
+            bindCaptureMetadata()
+        }
+
     private val fishLabelById by lazy { loadFishLabelsFromSqlAsset() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_analyze)
+        isReanalyzeCompactMode = intent.getBooleanExtra(EXTRA_REANALYZE_COMPACT_MODE, false)
 
         val rootView = findViewById<View>(android.R.id.content)
         ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
@@ -182,10 +218,17 @@ class AnalyzeActivity : AppCompatActivity() {
         buttonConfirmSpecies = findViewById(R.id.button_confirm_species)
         fishNameText = findViewById(R.id.text_fish_name)
         scientificNameText = findViewById(R.id.text_scientific_name)
+        factsText = findViewById(R.id.text_fish_facts)
         confidenceText = findViewById(R.id.text_ai_confidence)
         locationNameText = findViewById(R.id.text_location_name)
         coordinatesText = findViewById(R.id.text_coordinates)
         captureTimeText = findViewById(R.id.text_capture_time)
+        buttonEditLocation = findViewById(R.id.button_edit_location)
+        confidenceSection = findViewById(R.id.section_ai_confidence)
+        factsLabel = findViewById(R.id.label_fish_facts)
+        speciesActionsSection = findViewById(R.id.section_species_actions)
+        geolocationSection = findViewById(R.id.section_geolocation)
+        captureTimeSection = findViewById(R.id.section_capture_time)
 
         buttonAnalyze.isEnabled = false
         resetFishDetailPlaceholders()
@@ -221,13 +264,36 @@ class AnalyzeActivity : AppCompatActivity() {
             onConfirmSpeciesPressed()
         }
 
-        updateUi(UiState.CAPTURE)
+        buttonEditLocation.setOnClickListener {
+            openManualLocationPicker()
+        }
+
+        val sourceUri = intent.getParcelableExtra<Uri>(EXTRA_SOURCE_URI)
+        applyReanalyzeCompactModeUi()
+
+        if (sourceUri != null && isReanalyzeCompactMode) {
+            showSelectedImage(sourceUri)
+        } else {
+            updateUi(UiState.CAPTURE)
+            if (sourceUri != null) {
+                launchSquareCrop(sourceUri)
+            }
+        }
     }
 
     private fun bindBottomNavigation() {
-        findViewById<View>(R.id.nav_analyze)?.isEnabled = false
+        BottomNavUi.applySelection(this, R.id.nav_analyze)
+        BottomNavUi.bindAskAiComingSoon(this)
+
         findViewById<View>(R.id.nav_map)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_map)
             startActivity(Intent(this, MapActivity::class.java))
+            finish()
+        }
+
+        findViewById<View>(R.id.nav_history)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_history)
+            startActivity(Intent(this, PreviousCatchActivity::class.java))
             finish()
         }
     }
@@ -370,7 +436,9 @@ class AnalyzeActivity : AppCompatActivity() {
         selectedImageUri = uri
         selectedImageView.setImageURI(uri)
         resultText.text = ""
-        primeCaptureMetadata()
+        if (!isReanalyzeCompactMode) {
+            primeCaptureMetadata()
+        }
         updateUi(UiState.READY_TO_ANALYZE)
     }
 
@@ -505,7 +573,8 @@ class AnalyzeActivity : AppCompatActivity() {
                 bindFishDetail(
                     commonName = currentPredictedCommonName,
                     scientificName = fish?.scientificName,
-                    confidencePercent = currentConfidencePercent
+                    confidencePercent = currentConfidencePercent,
+                    facts = fish?.facts
                 )
                 updateUi(UiState.ANALYZED)
             }
@@ -562,7 +631,8 @@ class AnalyzeActivity : AppCompatActivity() {
                     commonName = commonName,
                     scientificName = "",
                     a = null,
-                    b = null
+                    b = null,
+                    facts = null
                 )
             }
     }
@@ -605,7 +675,8 @@ class AnalyzeActivity : AppCompatActivity() {
             bindFishDetail(
                 commonName = selectedFish.commonName,
                 scientificName = selectedFish.scientificName.takeIf { it.isNotBlank() },
-                confidencePercent = currentConfidencePercent
+                confidencePercent = currentConfidencePercent,
+                facts = selectedFish.facts
             )
             dialog.dismiss()
         }
@@ -646,6 +717,19 @@ class AnalyzeActivity : AppCompatActivity() {
                 .takeIf { it.isNotBlank() }
             ?: getString(R.string.scientific_name_placeholder)
 
+        if (isReanalyzeCompactMode) {
+            val resultIntent = Intent().apply {
+                putExtra(EXTRA_RESULT_FISH_ID, finalFish?.fishId ?: -1)
+                putExtra(EXTRA_RESULT_FISH_NAME, finalCommonName)
+                putExtra(EXTRA_RESULT_SCIENTIFIC_NAME, finalScientificName)
+                putExtra(EXTRA_RESULT_CONFIDENCE_PERCENT, currentConfidencePercent)
+                putExtra(EXTRA_RESULT_IMAGE_URI, imageUri.toString())
+            }
+            setResult(RESULT_OK, resultIntent)
+            finish()
+            return
+        }
+
         val detailIntent = Intent(this, DetailAnalyzeActivity::class.java).apply {
             putExtra(DetailAnalyzeActivity.EXTRA_IMAGE_URI, imageUri.toString())
             putExtra(DetailAnalyzeActivity.EXTRA_FISH_ID, finalFish?.fishId ?: -1)
@@ -666,23 +750,60 @@ class AnalyzeActivity : AppCompatActivity() {
         startActivity(detailIntent)
     }
 
-    private fun bindFishDetail(commonName: String, scientificName: String?, confidencePercent: Float) {
+    private fun bindFishDetail(
+        commonName: String,
+        scientificName: String?,
+        confidencePercent: Float,
+        facts: String?
+    ) {
         fishNameText.text = commonName.uppercase(Locale.getDefault())
         scientificNameText.text = scientificName?.takeIf { it.isNotBlank() }
             ?: getString(R.string.scientific_name_placeholder)
+        factsText.text = facts?.takeIf { it.isNotBlank() }
+            ?: getString(R.string.fish_facts_placeholder)
         confidenceText.text = getString(R.string.ai_confidence_format, confidencePercent)
+        updateSpeciesActionButtons(commonName)
         bindCaptureMetadata()
     }
 
     private fun resetFishDetailPlaceholders() {
         fishNameText.text = getString(R.string.fish_name_placeholder)
         scientificNameText.text = getString(R.string.scientific_name_placeholder)
+        factsText.text = getString(R.string.fish_facts_placeholder)
         confidenceText.text = getString(R.string.ai_confidence_placeholder)
+        updateSpeciesActionButtons(null)
         captureTimeMillis = 0L
         capturePlaceName = getString(R.string.location_placeholder)
         captureLatitude = null
         captureLongitude = null
+        isManualLocationOverride = false
         bindCaptureMetadata()
+    }
+
+    private fun isNoFishSpecies(commonName: String?): Boolean {
+        val normalized = commonName?.trim()?.lowercase(Locale.ROOT).orEmpty()
+        return normalized == "no fish" || normalized == "nofish" || normalized == "no_fish" || normalized == "no-fish"
+    }
+
+    private fun updateSpeciesActionButtons(commonName: String?) {
+        val noFish = isNoFishSpecies(commonName)
+        buttonConfirmSpecies.visibility = if (noFish) View.GONE else View.VISIBLE
+
+        val params = buttonEditCorrect.layoutParams as? LinearLayout.LayoutParams ?: return
+        val defaultEndMarginPx = (resources.displayMetrics.density * 8f + 0.5f).toInt()
+        params.marginEnd = if (noFish) 0 else defaultEndMarginPx
+        buttonEditCorrect.layoutParams = params
+    }
+
+    private fun applyReanalyzeCompactModeUi() {
+        if (!isReanalyzeCompactMode) return
+
+        confidenceSection.visibility = View.GONE
+        scientificNameText.visibility = View.GONE
+        factsLabel.visibility = View.GONE
+        factsText.visibility = View.GONE
+        geolocationSection.visibility = View.GONE
+        captureTimeSection.visibility = View.GONE
     }
 
     private fun primeCaptureMetadata() {
@@ -690,8 +811,17 @@ class AnalyzeActivity : AppCompatActivity() {
         capturePlaceName = getString(R.string.location_placeholder)
         captureLatitude = null
         captureLongitude = null
+        isManualLocationOverride = false
         bindCaptureMetadata()
         requestCaptureLocationIfNeeded()
+    }
+
+    private fun openManualLocationPicker() {
+        val pickerIntent = Intent(this, LocationPickerActivity::class.java).apply {
+            captureLatitude?.let { putExtra(LocationPickerActivity.EXTRA_INITIAL_LATITUDE, it) }
+            captureLongitude?.let { putExtra(LocationPickerActivity.EXTRA_INITIAL_LONGITUDE, it) }
+        }
+        manualLocationPickerLauncher.launch(pickerIntent)
     }
 
     private fun bindCaptureMetadata() {
@@ -734,6 +864,7 @@ class AnalyzeActivity : AppCompatActivity() {
             }
 
             runOnUiThread {
+                if (isManualLocationOverride) return@runOnUiThread
                 capturePlaceName = placeName
                 captureLatitude = location?.latitude
                 captureLongitude = location?.longitude
@@ -785,7 +916,7 @@ class AnalyzeActivity : AppCompatActivity() {
     }
 
     private fun createTempImageFile(prefix: String): File {
-        val imageDir = File(cacheDir, "analysis_images")
+        val imageDir = File(filesDir, "analysis_images")
         if (!imageDir.exists()) {
             imageDir.mkdirs()
         }

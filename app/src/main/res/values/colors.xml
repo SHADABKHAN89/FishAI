@@ -8,17 +8,45 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="beige_background">#FFF5EDE2</color>
-    <color name="beige_surface">#FFFDF7EF</color>
-    <color name="beige_primary">#FFB08968</color>
-    <color name="beige_primary_dark">#FF936D4E</color>
-    <color name="beige_secondary">#FFD8BFA3</color>
-    <color name="charcoal_text">#FF2E2A28</color>
+    <!-- Semantic light theme palette -->
+    <color name="app_background">#FFF5F7FA</color>
+    <color name="app_surface">#FFFFFFFF</color>
+    <color name="app_sidebar">#FFEAECEF</color>
+    <color name="text_primary">#FF1F2937</color>
+    <color name="text_secondary">#FF6B7280</color>
+    <color name="text_label">#FF9CA3AF</color>
+    <color name="accent_orange">#FFFF7A00</color>
+    <color name="accent_orange_dark">#FFE56E00</color>
+    <color name="on_accent">#FFFFFFFF</color>
 
-    <color name="light_black_background">#FF181818</color>
-    <color name="light_black_surface">#FF242424</color>
-    <color name="light_black_primary">#FFE0C2A1</color>
-    <color name="light_black_primary_dark">#FFC7A886</color>
-    <color name="light_black_secondary">#FFD2B28F</color>
-    <color name="beige_on_dark">#FFF4E6D5</color>
+    <!-- Component tokens -->
+    <color name="card_default_background">#FFFFFFFF</color>
+    <color name="card_secondary_background">#FFEEF2F7</color>
+    <color name="card_dark_background">#FF112B3C</color>
+    <color name="card_stroke">#FFE5E7EB</color>
+    <color name="nav_bar_background">#FFFFFFFF</color>
+    <color name="nav_item_active_background">#FFFF7A00</color>
+    <color name="nav_item_active_icon_text">#FFFFFFFF</color>
+    <color name="nav_item_inactive_icon_text">#FF6B7280</color>
+    <color name="button_secondary_background">#FFFFFFFF</color>
+    <color name="button_secondary_stroke">#FFD1D5DB</color>
+    <color name="button_secondary_text">#FF374151</color>
+    <color name="overlay_translucent">#CCFFFFFF</color>
+    <color name="overlay_translucent_soft">#B3FFFFFF</color>
+    <color name="map_pin_red">#FFDC2626</color>
+
+    <!-- Backward-compatible aliases used by existing code -->
+    <color name="beige_background">@color/app_background</color>
+    <color name="beige_surface">@color/app_surface</color>
+    <color name="beige_primary">@color/accent_orange</color>
+    <color name="beige_primary_dark">@color/accent_orange_dark</color>
+    <color name="beige_secondary">@color/text_secondary</color>
+    <color name="charcoal_text">@color/text_primary</color>
+
+    <color name="light_black_background">@color/app_background</color>
+    <color name="light_black_surface">@color/app_surface</color>
+    <color name="light_black_primary">@color/accent_orange</color>
+    <color name="light_black_primary_dark">@color/accent_orange_dark</color>
+    <color name="light_black_secondary">@color/text_secondary</color>
+    <color name="beige_on_dark">@color/text_primary</color>
 </resources>

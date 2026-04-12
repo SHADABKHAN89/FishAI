@@ -3,18 +3,22 @@ package com.raptor.fishai
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.raptor.fishai.data.local.FishAiDatabase
 import com.raptor.fishai.data.local.PreviousCatchEntity
 import java.text.SimpleDateFormat
@@ -38,15 +42,20 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         const val EXTRA_LENGTH = "extra_length"
         const val EXTRA_WEIGHT = "extra_weight"
         const val EXTRA_FRESHNESS_SCORE = "extra_freshness_score"
-        const val EXTRA_ADDITIONAL_IMAGE_URIS = "extra_additional_image_uris"
-        private const val EXTRA_IMAGES_NOTE_PREFIX = "[extra_images]"
-        private const val EXTRA_IMAGES_NOTE_SUFFIX = "[/extra_images]"
+        private const val PREFS_FILE = "fish_ai_prefs"
+        private const val KEY_LENGTH_UNIT = "length_unit"
+        private const val KEY_WEIGHT_UNIT = "weight_unit"
     }
 
     private val previousCatchDao by lazy { FishAiDatabase.getInstance(applicationContext).previousCatchDao() }
+    private val allFishDao by lazy { FishAiDatabase.getInstance(applicationContext).allFishDao() }
+    private val prefs by lazy { getSharedPreferences(PREFS_FILE, MODE_PRIVATE) }
     private var currentFreshnessScore: Float? = null
     private var currentFreshnessImageUri: String? = null
-    private val currentAdditionalImageUris = mutableListOf<String>()
+    private var currentWeightKg: Float? = null
+    private var currentLengthMm: Float? = null
+    private var currentFishA: Double? = null
+    private var currentFishB: Double? = null
 
     private val freshnessCaptureLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -65,14 +74,6 @@ class DetailAnalyzeActivity : AppCompatActivity() {
             bindFreshnessState()
         }
 
-    private val addPicturesLauncher =
-        registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(6)) { uris ->
-            if (uris.isEmpty()) return@registerForActivityResult
-            currentAdditionalImageUris.clear()
-            currentAdditionalImageUris.addAll(uris.map(Uri::toString))
-            bindAdditionalPicturesState()
-        }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -87,6 +88,30 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         ViewCompat.requestApplyInsets(rootView)
 
         bindDetailData()
+        bindBottomNavigation()
+    }
+
+    private fun bindBottomNavigation() {
+        BottomNavUi.applySelection(this, R.id.nav_analyze)
+        BottomNavUi.bindAskAiComingSoon(this)
+
+        findViewById<View>(R.id.nav_analyze)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_analyze)
+            startActivity(Intent(this, AnalyzeActivity::class.java))
+            finish()
+        }
+
+        findViewById<View>(R.id.nav_history)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_history)
+            startActivity(Intent(this, PreviousCatchActivity::class.java))
+            finish()
+        }
+
+        findViewById<View>(R.id.nav_map)?.setOnClickListener {
+            BottomNavUi.applySelection(this, R.id.nav_map)
+            startActivity(Intent(this, MapActivity::class.java))
+            finish()
+        }
     }
 
     private fun bindDetailData() {
@@ -100,7 +125,7 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         val noteInput = findViewById<EditText>(R.id.edit_detail_note)
         val saveButton = findViewById<MaterialButton>(R.id.button_save_catch)
         val estimateFreshnessCard = findViewById<android.view.View>(R.id.card_estimate_freshness)
-        val addMorePicturesCard = findViewById<View>(R.id.card_add_more_pictures)
+        val calculateWeightCard = findViewById<View>(R.id.card_add_more_pictures)
 
         val imageUriString = intent.getStringExtra(EXTRA_IMAGE_URI)
         val fishId = intent.getIntExtra(EXTRA_FISH_ID, -1)
@@ -118,20 +143,26 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         val freshnessScore = intent.getFloatExtra(EXTRA_FRESHNESS_SCORE, Float.NaN)
         currentFreshnessScore = freshnessScore.takeIf { !it.isNaN() }
         currentFreshnessImageUri = null
-        currentAdditionalImageUris.clear()
-        currentAdditionalImageUris.addAll(intent.getStringArrayListExtra(EXTRA_ADDITIONAL_IMAGE_URIS).orEmpty())
+        currentWeightKg = weight.takeIf { !it.isNaN() }
+        currentLengthMm = length.takeIf { !it.isNaN() }
+
+        if (fishId >= 0) {
+            Thread {
+                val fish = allFishDao.getByFishId(fishId)
+                currentFishA = fish?.a?.toDouble()
+                currentFishB = fish?.b?.toDouble()
+            }.start()
+        }
 
         bindFreshnessState()
-        bindAdditionalPicturesState()
+        bindWeightState()
 
         estimateFreshnessCard.setOnClickListener {
             freshnessCaptureLauncher.launch(Intent(this, FreshnessCaptureActivity::class.java))
         }
 
-        addMorePicturesCard.setOnClickListener {
-            addPicturesLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
+        calculateWeightCard.setOnClickListener {
+            showWeightInputDialog()
         }
 
         if (!imageUriString.isNullOrBlank()) {
@@ -179,7 +210,6 @@ class DetailAnalyzeActivity : AppCompatActivity() {
             }
 
             val userNote = noteInput.text?.toString()?.trim().orEmpty().ifBlank { null }
-            val note = buildNoteWithExtraImages(userNote)
             val now = System.currentTimeMillis()
             val entry = PreviousCatchEntity(
                 fishId = fishId,
@@ -193,9 +223,9 @@ class DetailAnalyzeActivity : AppCompatActivity() {
                 freshnessImageLocation = currentFreshnessImageUri,
                 freshnessScore = currentFreshnessScore,
                 aiConfidence = confidencePercent,
-                length = length.takeIf { !it.isNaN() },
-                weight = weight.takeIf { !it.isNaN() },
-                note = note
+                length = currentLengthMm,
+                weight = currentWeightKg,
+                note = userNote
             )
 
             saveButton.isEnabled = false
@@ -214,6 +244,15 @@ class DetailAnalyzeActivity : AppCompatActivity() {
                         if (isSaved) R.string.detail_save_success else R.string.detail_save_failed,
                         Toast.LENGTH_SHORT
                     ).show()
+
+                    if (isSaved) {
+                        startActivity(
+                            Intent(this, MainActivity::class.java).apply {
+                                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                            }
+                        )
+                        finish()
+                    }
                 }
             }.start()
         }
@@ -228,7 +267,15 @@ class DetailAnalyzeActivity : AppCompatActivity() {
     private fun bindFreshnessState() {
         val freshnessScoreText = findViewById<TextView>(R.id.text_detail_freshness_score)
         val freshnessStatusText = findViewById<TextView>(R.id.text_detail_freshness_status)
+        val freshnessImage = findViewById<ImageView>(R.id.image_detail_freshness)
         val score = currentFreshnessScore
+        val freshnessImageUri = currentFreshnessImageUri
+
+        if (freshnessImageUri.isNullOrBlank()) {
+            freshnessImage.setImageDrawable(null)
+        } else {
+            freshnessImage.setImageURI(Uri.parse(freshnessImageUri))
+        }
 
         if (score == null) {
             freshnessScoreText.text = getString(R.string.freshness_score_placeholder)
@@ -243,23 +290,185 @@ class DetailAnalyzeActivity : AppCompatActivity() {
         )
     }
 
-    private fun bindAdditionalPicturesState() {
-        val extraPicturesText = findViewById<TextView>(R.id.text_detail_extra_pictures)
-        val count = currentAdditionalImageUris.size
-        extraPicturesText.text = if (count == 0) {
-            getString(R.string.detail_extra_pictures_none)
+    private fun bindWeightState() {
+        val weightValueText = findViewById<TextView>(R.id.text_detail_weight_value)
+        val lengthValueText = findViewById<TextView>(R.id.text_detail_length_value)
+        val weightUnit = readWeightUnit()
+        val lengthUnit = readLengthUnit()
+        val weightUnitLabel = weightUnitLabel(weightUnit)
+        val lengthUnitLabel = lengthUnitLabel(lengthUnit)
+
+        weightValueText.text = if (currentWeightKg == null) {
+            getString(R.string.detail_weight_placeholder_with_unit, weightUnitLabel)
         } else {
-            getString(R.string.detail_extra_pictures_count, count)
+            getString(
+                R.string.detail_weight_value_format,
+                fromStoredWeightKg(currentWeightKg!!, weightUnit),
+                weightUnitLabel
+            )
+        }
+
+        lengthValueText.text = if (currentLengthMm == null) {
+            getString(R.string.detail_length_placeholder_with_unit, lengthUnitLabel)
+        } else {
+            getString(
+                R.string.detail_length_value_format,
+                fromStoredLengthMm(currentLengthMm!!, lengthUnit),
+                lengthUnitLabel
+            )
         }
     }
 
-    private fun buildNoteWithExtraImages(userNote: String?): String? {
-        if (currentAdditionalImageUris.isEmpty()) return userNote
+    private fun showWeightInputDialog() {
+        val lengthUnit = readLengthUnit()
+        val weightUnit = readWeightUnit()
+        val dialogView = layoutInflater.inflate(R.layout.dialog_estimate_weight, null)
+        val helper = dialogView.findViewById<TextView>(R.id.text_weight_dialog_note)
+        val lengthLayout = dialogView.findViewById<TextInputLayout>(R.id.input_layout_length)
+        val weightLayout = dialogView.findViewById<TextInputLayout>(R.id.input_layout_weight)
+        val lengthInput = dialogView.findViewById<TextInputEditText>(R.id.input_length)
+        val weightInput = dialogView.findViewById<TextInputEditText>(R.id.input_weight)
 
-        val extraImagesMetadata = currentAdditionalImageUris.joinToString(separator = ",")
-        val extrasBlock = "$EXTRA_IMAGES_NOTE_PREFIX$extraImagesMetadata$EXTRA_IMAGES_NOTE_SUFFIX"
-        if (userNote.isNullOrBlank()) return extrasBlock
-        return "$userNote\n\n$extrasBlock"
+        helper.text = getString(
+            R.string.detail_weight_input_note_format,
+            lengthUnitLabel(lengthUnit),
+            weightUnitLabel(weightUnit)
+        )
+        lengthLayout.hint = "${getString(R.string.detail_length_input_hint)} (${lengthUnitLabel(lengthUnit)})"
+        weightLayout.hint = "${getString(R.string.detail_weight_input_hint)} (${weightUnitLabel(weightUnit)})"
+
+        lengthInput.setText(
+            currentLengthMm
+                ?.let { fromStoredLengthMm(it, lengthUnit) }
+                ?.toString()
+                .orEmpty()
+        )
+        weightInput.setText(
+            currentWeightKg
+                ?.let { fromStoredWeightKg(it, weightUnit) }
+                ?.toString()
+                .orEmpty()
+        )
+        lengthInput.setSelection(lengthInput.text?.length ?: 0)
+        weightInput.setSelection(weightInput.text?.length ?: 0)
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(R.string.detail_weight_input_title)
+            .setView(dialogView)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.ok, null)
+            .create()
+
+        dialog.setOnShowListener {
+            applyDialogButtonColors(dialog)
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setOnClickListener {
+                val lengthValue = lengthInput.text?.toString()?.trim()?.toFloatOrNull()?.takeIf { it > 0f }
+                val weightValue = weightInput.text?.toString()?.trim()?.toFloatOrNull()?.takeIf { it > 0f }
+
+                if (lengthValue == null && weightValue == null) {
+                    Toast.makeText(this, R.string.detail_weight_invalid, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                val resolvedLengthMm = lengthValue?.let { toStoredLengthMm(it, lengthUnit) }
+                val resolvedWeightKg = when {
+                    weightValue != null -> toStoredWeightKg(weightValue, weightUnit)
+                    resolvedLengthMm != null -> estimateWeightKgFromLengthMm(resolvedLengthMm)
+                    else -> null
+                }
+
+                if (weightValue == null && resolvedLengthMm != null && resolvedWeightKg == null) {
+                    Toast.makeText(this, R.string.detail_formula_unavailable, Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                resolvedLengthMm?.let { currentLengthMm = it }
+                resolvedWeightKg?.let { currentWeightKg = it }
+                bindWeightState()
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun applyDialogButtonColors(dialog: AlertDialog) {
+        val typedValue = TypedValue()
+        val readableColor = if (theme.resolveAttribute(com.google.android.material.R.attr.colorPrimary, typedValue, true)) {
+            if (typedValue.resourceId != 0) {
+                ContextCompat.getColor(this, typedValue.resourceId)
+            } else {
+                typedValue.data
+            }
+        } else {
+            ContextCompat.getColor(this, R.color.accent_orange)
+        }
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(readableColor)
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(readableColor)
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(readableColor)
+    }
+
+    private fun estimateWeightKgFromLengthMm(lengthMm: Float): Float? {
+        val a = currentFishA ?: return null
+        val b = currentFishB ?: return null
+
+        // LWR constants typically use length in cm and output in grams.
+        val lengthCm = lengthMm / 10.0
+        val weightGrams = a * Math.pow(lengthCm, b)
+        return (weightGrams / 1000.0).toFloat()
+    }
+
+    private fun toStoredLengthMm(lengthValue: Float, unit: String): Float {
+        return when (unit) {
+            "mm" -> lengthValue
+            "inch" -> lengthValue * 25.4f
+            else -> lengthValue * 10f
+        }
+    }
+
+    private fun fromStoredLengthMm(lengthMm: Float, unit: String): Float {
+        return when (unit) {
+            "mm" -> lengthMm
+            "inch" -> lengthMm / 25.4f
+            else -> lengthMm / 10f
+        }
+    }
+
+    private fun toStoredWeightKg(weightValue: Float, unit: String): Float {
+        return when (unit) {
+            "lbs" -> weightValue * 0.45359237f
+            else -> weightValue
+        }
+    }
+
+    private fun fromStoredWeightKg(weightKg: Float, unit: String): Float {
+        return when (unit) {
+            "lbs" -> weightKg / 0.45359237f
+            else -> weightKg
+        }
+    }
+
+    private fun readLengthUnit(): String {
+        return prefs.getString(KEY_LENGTH_UNIT, "cm") ?: "cm"
+    }
+
+    private fun readWeightUnit(): String {
+        return prefs.getString(KEY_WEIGHT_UNIT, "kg") ?: "kg"
+    }
+
+    private fun lengthUnitLabel(unit: String): String {
+        return when (unit) {
+            "mm" -> getString(R.string.unit_mm)
+            "inch" -> getString(R.string.unit_inch)
+            else -> getString(R.string.unit_cm)
+        }
+    }
+
+    private fun weightUnitLabel(unit: String): String {
+        return when (unit) {
+            "lbs" -> getString(R.string.unit_lbs)
+            else -> getString(R.string.unit_kg)
+        }
     }
 
 

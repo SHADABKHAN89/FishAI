@@ -43,34 +43,17 @@ class FishQualityRegressor(private val context: Context) {
         initializationError = null
         val modelBuffer = loadModelFile(MODEL_NAME)
 
-        val systemException = try {
+        return try {
             Tasks.await(TfLite.initialize(context))
             val systemOptions = InterpreterApi.Options().setRuntime(
                 InterpreterApi.Options.TfLiteRuntime.FROM_SYSTEM_ONLY
             )
             InterpreterApi.create(modelBuffer, systemOptions).also { interpreter = it }
-            return interpreter
         } catch (e: Exception) {
-            e
+            initializationError = e.message ?: e.javaClass.simpleName
+            Log.e(TAG, "Model load failed", e)
+            null
         }
-
-        val appException = try {
-            val appOptions = InterpreterApi.Options().setRuntime(
-                InterpreterApi.Options.TfLiteRuntime.FROM_APPLICATION_ONLY
-            )
-            InterpreterApi.create(modelBuffer, appOptions).also { interpreter = it }
-            return interpreter
-        } catch (e: Exception) {
-            e
-        }
-
-        initializationError = buildString {
-            append(systemException.message ?: systemException.javaClass.simpleName)
-            append(" | ")
-            append(appException.message ?: appException.javaClass.simpleName)
-        }
-        Log.e(TAG, "Model load failed", appException)
-        return null
     }
 
     private fun loadModelFile(modelName: String): ByteBuffer {

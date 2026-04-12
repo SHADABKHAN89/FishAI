@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F5F5F5">
+    android:background="?android:colorBackground">
+
+    <ScrollView
+        android:id="@+id/detail_scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,7 +28,7 @@
         android:text="ANALYSIS MODE: DETAILED"
         android:textSize="10sp"
         android:textStyle="bold"
-        android:textColor="#FF6D00"
+        android:textColor="@color/accent_orange"
         android:gravity="start|center_vertical" />
 
     <!-- FISH INFO CARD -->
@@ -29,7 +38,7 @@
         android:layout_marginTop="12dp"
         app:cardCornerRadius="8dp"
         app:cardElevation="2dp"
-        app:cardBackgroundColor="#FFFFFF">
+        app:cardBackgroundColor="@color/card_default_background">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -59,8 +68,8 @@
                     android:text="@string/verified_catch"
                     android:textSize="9sp"
                     android:textStyle="bold"
-                    android:textColor="#FFFFFF"
-                    android:background="#0B2B42"
+                    android:textColor="@color/text_primary"
+                    android:background="@color/card_dark_background"
                     android:gravity="center" />
 
                 <TextView
@@ -71,7 +80,7 @@
                     android:text="@string/fish_name_placeholder"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="#000000" />
+                    android:textColor="@color/text_primary" />
 
                 <TextView
                     android:id="@+id/text_detail_scientific_name"
@@ -79,14 +88,14 @@
                     android:layout_height="18dp"
                     android:text="@string/scientific_name_placeholder"
                     android:textSize="12sp"
-                    android:textColor="#757575" />
+                    android:textColor="@color/text_secondary" />
 
                 <TextView
                     android:id="@+id/text_detail_fish_id_confidence"
                     android:layout_width="match_parent"
                     android:layout_height="16dp"
                     android:text="@string/detail_fish_meta_placeholder"
-                    android:textColor="#616161"
+                    android:textColor="@color/text_secondary"
                     android:textSize="10sp" />
 
                 <!-- Meta Row -->
@@ -103,7 +112,7 @@
                         android:layout_weight="1"
                         android:text="@string/detail_capture_date_placeholder"
                         android:textSize="10sp"
-                        android:textColor="#616161" />
+                        android:textColor="@color/text_secondary" />
 
                     <TextView
                         android:id="@+id/text_detail_location_name"
@@ -113,7 +122,7 @@
                         android:layout_weight="1"
                         android:text="@string/detail_location_placeholder"
                         android:textSize="10sp"
-                        android:textColor="#616161" />
+                        android:textColor="@color/text_secondary" />
                 </LinearLayout>
 
                 <TextView
@@ -123,7 +132,7 @@
                     android:layout_marginTop="4dp"
                         android:text="@string/detail_coordinates_placeholder"
                         android:textSize="10sp"
-                        android:textColor="#616161" />
+                        android:textColor="@color/text_secondary" />
 
             </LinearLayout>
 
@@ -141,7 +150,7 @@
         android:foreground="?attr/selectableItemBackground"
         app:cardCornerRadius="8dp"
         app:cardElevation="2dp"
-        app:cardBackgroundColor="#EDEDED">
+        app:cardBackgroundColor="@color/card_secondary_background">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -156,34 +165,56 @@
                 android:padding="8dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/visible"
-                app:tint="#FFFFFF" />
+                app:tint="@color/beige_surface" />
 
-            <TextView
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
-                android:layout_marginTop="12dp"
-                android:text="ESTIMATE FRESHNESS"
-                android:textSize="16sp"
-                android:textStyle="bold"
-                android:textColor="#0B192C" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:text="AI-powered structural scan focusing on gill vascularity and corneal clarity for shelf-life estimation."
-                android:textSize="12sp"
-                android:textColor="#616161" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="108dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="24dp"
+                        android:text="ESTIMATE FRESHNESS"
+                        android:textSize="16sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="AI-powered structural scan focusing on gill vascularity and corneal clarity for shelf-life estimation."
+                        android:textSize="12sp"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
+
+                <ImageView
+                    android:id="@+id/image_detail_freshness"
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_gravity="top|end"
+                    android:background="@drawable/bg_square_gray_rounded"
+                    android:contentDescription="@null"
+                    android:clipToOutline="true"
+                    android:scaleType="centerCrop" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/text_calculate_freshness"
                 android:layout_width="match_parent"
                 android:layout_height="20dp"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="6dp"
                 android:text="CALCULATE FRESHNESS →"
                 android:textSize="11sp"
                 android:textStyle="bold"
-                android:textColor="#FF6D00" />
+                android:textColor="@color/accent_orange" />
 
             <TextView
                 android:id="@+id/text_detail_freshness_score"
@@ -191,7 +222,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="@string/freshness_score_placeholder"
-                android:textColor="#0B2B42"
+                android:textColor="@color/text_primary"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
@@ -201,7 +232,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/freshness_tap_to_scan"
-                android:textColor="#616161"
+                android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
 
         </LinearLayout>
@@ -218,7 +249,7 @@
         android:foreground="?attr/selectableItemBackground"
         app:cardCornerRadius="8dp"
         app:cardElevation="2dp"
-        app:cardBackgroundColor="#0B2B42">
+        app:cardBackgroundColor="@color/card_dark_background">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -236,37 +267,37 @@
 
             <TextView
                 android:layout_width="match_parent"
-                android:layout_height="24dp"
+                android:layout_height="match_parent"
                 android:layout_marginTop="12dp"
-                android:text="@string/detail_add_more_pictures_title"
-                android:textColor="#FFFFFF"
+                android:text="ESTIMATE WEIGHT"
+                android:textColor="@color/on_accent"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:text="@string/detail_add_more_pictures_description"
-                android:textSize="12sp"
-                android:textColor="#B0BEC5" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Enter length, weight, or both"
+                android:textColor="@color/text_secondary"
+                android:textSize="10sp" />
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="20dp"
-                android:layout_marginTop="8dp"
-                android:text="@string/detail_add_more_pictures_cta"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:textColor="#FFFFFF" />
-
-            <TextView
-                android:id="@+id/text_detail_extra_pictures"
+                android:id="@+id/text_detail_weight_value"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="@string/detail_extra_pictures_none"
-                android:textColor="#CFD8DC"
+                android:text="@string/detail_weight_placeholder"
+                android:textColor="@color/text_label"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/text_detail_length_value"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/detail_length_placeholder"
+                android:textColor="@color/text_label"
                 android:textSize="11sp" />
 
 
@@ -277,7 +308,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        app:cardBackgroundColor="#FFFFFF"
+        app:cardBackgroundColor="@color/card_default_background"
         app:cardCornerRadius="12dp"
         app:cardElevation="2dp">
 
@@ -291,7 +322,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/detail_note_label"
-                android:textColor="#0B2B42"
+                android:textColor="@color/text_primary"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
@@ -306,25 +337,35 @@
                 android:inputType="textCapSentences|textMultiLine"
                 android:minHeight="96dp"
                 android:padding="12dp"
-                android:textColor="#0B192C"
-                android:textColorHint="#7C8A9C"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
                 android:textSize="13sp" />
         </LinearLayout>
     </androidx.cardview.widget.CardView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/button_save_catch"
+        style="@style/PrimaryActionButton"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:layout_marginTop="14dp"
         android:text="@string/detail_save_catch"
         android:textAllCaps="true"
-        android:textColor="#FFFFFF"
         android:textSize="13sp"
-        android:textStyle="bold"
-        app:backgroundTint="#FF6D00"
-        app:cornerRadius="14dp" />
+        android:textStyle="bold" />
 
     </LinearLayout>
 
-</ScrollView>
+    </ScrollView>
+
+    <include
+        android:id="@+id/bottom_navigation"
+        layout="@layout/bottom_navigation"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
