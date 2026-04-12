@@ -36,6 +36,7 @@ class EditCatchActivity : AppCompatActivity() {
     }
 
     private val db by lazy { FishAiDatabase.getInstance(applicationContext) }
+    private val prefs by lazy { getSharedPreferences(AppPrefs.PREFS_FILE, MODE_PRIVATE) }
 
     private lateinit var modeLabel: TextView
     private lateinit var imageCatch: ImageView
@@ -51,6 +52,8 @@ class EditCatchActivity : AppCompatActivity() {
     private lateinit var aiConfidenceInput: TextView
     private lateinit var freshnessScoreInput: TextView
     private lateinit var noteInput: TextView
+    private var weightUnitText: TextView? = null
+    private var lengthUnitText: TextView? = null
     private var saveButton: MaterialButton? = null
     private var freshnessImagePreview: ImageView? = null
     private var reanalyzeImageAction: View? = null
@@ -68,6 +71,8 @@ class EditCatchActivity : AppCompatActivity() {
     private var allFish: List<AllFishEntity> = emptyList()
     private var currentClassificationImageUri: String? = null
     private var currentFreshnessImageUri: String? = null
+    private var currentWeightKg: Float? = null
+    private var currentLengthMm: Float? = null
 
     private val manualLocationPickerLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -181,6 +186,8 @@ class EditCatchActivity : AppCompatActivity() {
         aiConfidenceInput = findViewById(R.id.input_edit_ai_confidence)
         freshnessScoreInput = findViewById(R.id.input_edit_freshness_score)
         noteInput = findViewById(R.id.input_edit_note)
+        weightUnitText = findViewById(R.id.input_edit_weight_unit)
+        lengthUnitText = findViewById(R.id.input_edit_length_unit)
         saveButton = findViewById(R.id.button_save_catch_changes)
         freshnessImagePreview = findViewById(R.id.image_edit_freshness)
         reanalyzeImageAction = findViewById(R.id.button_edit_reanalyze_image)
@@ -325,8 +332,9 @@ class EditCatchActivity : AppCompatActivity() {
         locationInput.setText(entry.locationName ?: entry.folderLocation.orEmpty())
         latitudeInput.setText(entry.latitude?.toString().orEmpty())
         longitudeInput.setText(entry.longitude?.toString().orEmpty())
-        weightInput.setText(entry.weight?.toString().orEmpty())
-        lengthInput.setText(entry.length?.toString().orEmpty())
+        currentWeightKg = entry.weight
+        currentLengthMm = entry.length
+        bindWeightLengthState()
         aiConfidenceInput.setText(entry.aiConfidence?.toString().orEmpty())
         freshnessScoreInput.setText(entry.freshnessScore?.toString().orEmpty())
         noteInput.setText(entry.note.orEmpty())
@@ -394,8 +402,8 @@ class EditCatchActivity : AppCompatActivity() {
             classificationImageLocation = currentClassificationImageUri,
             latitude = parseNullableFloat(latitudeInput),
             longitude = parseNullableFloat(longitudeInput),
-            weight = parseNullableFloat(weightInput),
-            length = parseNullableFloat(lengthInput),
+            weight = currentWeightKg,
+            length = currentLengthMm,
             aiConfidence = parseNullableFloat(aiConfidenceInput),
             freshnessScore = parseNullableFloat(freshnessScoreInput),
             freshnessImageLocation = currentFreshnessImageUri,
@@ -517,6 +525,8 @@ class EditCatchActivity : AppCompatActivity() {
     }
 
     private fun showLengthWeightDialog() {
+        val lengthUnit = readLengthUnit()
+        val weightUnit = readWeightUnit()
         val dialogView = layoutInflater.inflate(R.layout.dialog_estimate_weight, null)
         val helper = dialogView.findViewById<TextView>(R.id.text_weight_dialog_note)
         val lengthLayout = dialogView.findViewById<TextInputLayout>(R.id.input_layout_length)
@@ -524,12 +534,26 @@ class EditCatchActivity : AppCompatActivity() {
         val lengthDialogInput = dialogView.findViewById<TextInputEditText>(R.id.input_length)
         val weightDialogInput = dialogView.findViewById<TextInputEditText>(R.id.input_weight)
 
-        helper.text = getString(R.string.detail_weight_input_note_format, getString(R.string.unit_mm), getString(R.string.unit_kg))
-        lengthLayout.hint = getString(R.string.edit_catch_length)
-        weightLayout.hint = getString(R.string.edit_catch_weight)
+        helper.text = getString(
+            R.string.detail_weight_input_note_format,
+            lengthUnitLabel(lengthUnit),
+            weightUnitLabel(weightUnit)
+        )
+        lengthLayout.hint = "${getString(R.string.edit_catch_length)} (${lengthUnitLabel(lengthUnit)})"
+        weightLayout.hint = "${getString(R.string.edit_catch_weight)} (${weightUnitLabel(weightUnit)})"
 
-        lengthDialogInput.setText(lengthInput.text?.toString().orEmpty())
-        weightDialogInput.setText(weightInput.text?.toString().orEmpty())
+        lengthDialogInput.setText(
+            currentLengthMm
+                ?.let { fromStoredLengthMm(it, lengthUnit) }
+                ?.let { formatMetricValue(it) }
+                .orEmpty()
+        )
+        weightDialogInput.setText(
+            currentWeightKg
+                ?.let { fromStoredWeightKg(it, weightUnit) }
+                ?.let { formatMetricValue(it) }
+                .orEmpty()
+        )
 
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.detail_weight_input_title)
@@ -552,8 +576,9 @@ class EditCatchActivity : AppCompatActivity() {
                     return@setOnClickListener
                 }
 
-                lengthInput.setText(nextLength)
-                weightInput.setText(nextWeight)
+                currentLengthMm = nextLength.toFloatOrNull()?.let { toStoredLengthMm(it, lengthUnit) }
+                currentWeightKg = nextWeight.toFloatOrNull()?.let { toStoredWeightKg(it, weightUnit) }
+                bindWeightLengthState()
                 dialog.dismiss()
             }
         }
@@ -585,6 +610,91 @@ class EditCatchActivity : AppCompatActivity() {
     private fun isNoFishSpecies(commonName: String?): Boolean {
         val normalized = commonName?.trim()?.lowercase(Locale.ROOT).orEmpty()
         return normalized == "no fish" || normalized == "nofish" || normalized == "no_fish" || normalized == "no-fish"
+    }
+
+    private fun bindWeightLengthState() {
+        val lengthUnit = readLengthUnit()
+        val weightUnit = readWeightUnit()
+        val lengthLabel = lengthUnitLabel(lengthUnit)
+        val weightLabel = weightUnitLabel(weightUnit)
+
+        val displayWeight = currentWeightKg
+            ?.let { fromStoredWeightKg(it, weightUnit) }
+            ?.let { formatMetricValue(it) }
+            .orEmpty()
+        val displayLength = currentLengthMm
+            ?.let { fromStoredLengthMm(it, lengthUnit) }
+            ?.let { formatMetricValue(it) }
+            .orEmpty()
+
+        weightInput.text = if (weightUnitText != null) displayWeight else {
+            if (displayWeight.isBlank()) "" else "$displayWeight $weightLabel"
+        }
+        lengthInput.text = if (lengthUnitText != null) displayLength else {
+            if (displayLength.isBlank()) "" else "$displayLength $lengthLabel"
+        }
+
+        weightUnitText?.text = weightLabel.uppercase(Locale.getDefault())
+        lengthUnitText?.text = lengthLabel.uppercase(Locale.getDefault())
+    }
+
+    private fun readLengthUnit(): String {
+        return prefs.getString(AppPrefs.KEY_LENGTH_UNIT, "cm") ?: "cm"
+    }
+
+    private fun readWeightUnit(): String {
+        return prefs.getString(AppPrefs.KEY_WEIGHT_UNIT, "kg") ?: "kg"
+    }
+
+    private fun lengthUnitLabel(unit: String): String {
+        return when (unit) {
+            "mm" -> getString(R.string.unit_mm)
+            "inch" -> getString(R.string.unit_inch)
+            else -> getString(R.string.unit_cm)
+        }
+    }
+
+    private fun weightUnitLabel(unit: String): String {
+        return when (unit) {
+            "lbs" -> getString(R.string.unit_lbs)
+            else -> getString(R.string.unit_kg)
+        }
+    }
+
+    private fun toStoredLengthMm(lengthValue: Float, unit: String): Float {
+        return when (unit) {
+            "mm" -> lengthValue
+            "inch" -> lengthValue * 25.4f
+            else -> lengthValue * 10f
+        }
+    }
+
+    private fun fromStoredLengthMm(lengthMm: Float, unit: String): Float {
+        return when (unit) {
+            "mm" -> lengthMm
+            "inch" -> lengthMm / 25.4f
+            else -> lengthMm / 10f
+        }
+    }
+
+    private fun toStoredWeightKg(weightValue: Float, unit: String): Float {
+        return when (unit) {
+            "lbs" -> weightValue * 0.45359237f
+            else -> weightValue
+        }
+    }
+
+    private fun fromStoredWeightKg(weightKg: Float, unit: String): Float {
+        return when (unit) {
+            "lbs" -> weightKg / 0.45359237f
+            else -> weightKg
+        }
+    }
+
+    private fun formatMetricValue(value: Float): String {
+        return String.format(Locale.getDefault(), "%.2f", value)
+            .trimEnd('0')
+            .trimEnd('.')
     }
 }
 

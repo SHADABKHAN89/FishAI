@@ -40,7 +40,7 @@
     <string name="unit_c">C</string>
 
     <string name="about_us_title">About Us</string>
-    <string name="about_us_placeholder">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</string>
+    <string name="about_us_placeholder">FishAI is a smart fishing companion app created by Sushobhan Haldar, Md. Shadab Zafar, and Vivek Kumar to help anglers identify fish species using AI, log verified catches with photos and location, track freshness and catch metrics, and build a reliable digital fishing journal for better decisions on every trip.</string>
 
     <string name="analyze">Analyze</string>
     <string name="analyzing_image">Analyzing Image</string>
