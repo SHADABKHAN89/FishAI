@@ -1,2 +1,2 @@
 # FishAI
-#FishAI
+#FishApp
